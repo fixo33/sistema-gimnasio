@@ -1,0 +1,37 @@
+// Fonts
+@import url("https://fonts.bunny.net/css?family=Nunito");
+
+// Variables
+@import "variables";
+
+// Bootstrap
+@import "bootstrap/scss/bootstrap";
+
+a {
+    text-decoration: none;
+}
+
+.main-sidebar {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    top: 0;
+    background: #263a53;
+    color: #d4d4d4;
+    width: 240px;
+    z-index: 10;
+    overflow-y: auto;
+}
+
+.main-header {
+    margin-left: 240px;
+}
+
+.main-content {
+    margin-left: 240px;
+    margin-top: 56px;
+    padding: 30px 15px;
+    padding-bottom: 72px;
+    position: relative;
+    flex-grow: 1;
+}
