@@ -25,11 +25,10 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
-Route::resource('users', UserController::class)->middleware('auth:sanctum');
-// Route::post('users', [RegisterController::class, 'register'])->middleware('auth:sanctum');
-Route::resource('expenses', ExpenseController::class)->middleware('auth:sanctum');
-Route::resource('sucursales', SucursalController::class)->middleware('auth:sanctum');
-Route::resource('payments', PaymentController::class)->middleware('auth:sanctum');
-Route::resource('budgets', BudgetController::class)->middleware('auth:sanctum');
-Route::post('boxcuts/register', [BoxcutController::class, 'register'])->middleware('auth:sanctum');
-Route::post('budgets/register', [BudgetController::class, 'register'])->middleware('auth:sanctum');
+Route::resource('/users', UserController::class)->middleware('auth:sanctum');
+Route::resource('/expenses', ExpenseController::class)->middleware('auth:sanctum');
+Route::resource('/sucursales', SucursalController::class)->middleware('auth:sanctum');
+Route::resource('/payments', PaymentController::class)->middleware('auth:sanctum');
+Route::resource('/budgets', BudgetController::class)->middleware('auth:sanctum');
+Route::post('/boxcuts/register', [BoxcutController::class, 'register'])->middleware('auth:sanctum');
+Route::post('/budgets/register', [BudgetController::class, 'register'])->middleware('auth:sanctum');

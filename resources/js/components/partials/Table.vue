@@ -21,7 +21,7 @@ export default {
                     key: null,
                     id: null,
                     fun: this.editData,
-                    icon: "fa fa-pen",
+                    icon: "fa fa-pen me-1",
                     class: "btn-primary me-1",
                 },
                 {
@@ -29,7 +29,7 @@ export default {
                     key: "id",
                     id: null,
                     fun: this.deleteData,
-                    icon: "fa fa-trash",
+                    icon: "fa fa-trash me-1",
                     class: "btn-danger",
                 },
             ];

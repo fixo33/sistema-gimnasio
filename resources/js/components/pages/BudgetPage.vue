@@ -37,15 +37,14 @@ export default {
                     name: "Ver",
                     key: "id",
                     fun: this.showOperations,
-                    icon: "",
+                    icon: "fa-solid fa-eye me-1",
                     class: "btn-info text-white me-1",
                 },
                 {
                     name: "Generar excel",
                     key: "id",
                     fun: this.downloadExcel,
-                    icon: "",
-
+                    icon: "fa-solid fa-file-excel me-1",
                     class: "btn-primary text-white me-1",
                 },
             ],

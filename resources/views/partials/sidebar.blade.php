@@ -7,46 +7,46 @@
     <ul class="nav nav-pills flex-column mb-auto">
       <li class="nav-item">
         <a href="{{ route('home') }}" class="nav-link {{ Request::is('home') ? 'active' : 'text-white' }}" aria-current="page">
-          Inicio
+          <i class="fa-solid fa-home me-1"></i> Inicio
         </a>
       </li>
       @if(Auth::check() && Auth::user()->isAdmin())
       <li>
         <a href="{{ route('users') }}" class="nav-link {{ Request::is('users') ? 'active' : 'text-white' }}">
-          Usuarios
+            <i class="fa-solid fa-user me-1"></i> Usuarios
         </a>
       </li>
       @endif
       <li>
         <a href="{{ route('expenses') }}" class="nav-link {{ Request::is('expenses') ? 'active' : 'text-white' }}">
-          Servicio de egresos
+          <i class="fa-solid fa-table-list me-1"></i> Servicio de egresos
         </a>
       </li>
       @if(Auth::check() && Auth::user()->isAdmin())
       <li>
         <a href="{{ route('sucursales') }}" class="nav-link {{ Request::is('sucursales') ? 'active' : 'text-white' }}">
-          Sucursales
+          <i class="fa-solid fa-building me-1"></i> Sucursales
         </a>
       </li>
       @endif
       <li>
         <a href="{{ route('corte') }}" class="nav-link {{ Request::is('corte') ? 'active' : 'text-white' }}">
-          Corte de Caja
+          <i class="fa-solid fa-box-archive me-1"></i> Corte de Caja
         </a>
       </li>
       <li>
         <a href="{{ route('reporte') }}" class="nav-link {{ Request::is('reportes') ? 'active' : 'text-white' }}">
-          Generar reportes
+          <i class="fa-solid fa-file-circle-plus me-1"></i> Generar reportes
         </a>
       </li>
       <li>
         <a href="{{ route('payments') }}" class="nav-link {{ Request::is('payments') ? 'active' : 'text-white' }}">
-          Programación de pagos
+          <i class="fa-solid fa-table-list me-1"></i> Programación de pagos
         </a>
       </li>
       <li>
         <a href="{{ route('presupuesto') }}" class="nav-link {{ Request::is('presupuesto') ? 'active' : 'text-white' }}">
-          Presupuesto
+          <i class="fa-solid fa-calculator me-1"></i> Presupuesto
         </a>
       </li>
     </ul>

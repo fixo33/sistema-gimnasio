@@ -1,3 +1,6 @@
+@php
+    $usersCount = \App\Models\User::where('type','admin')->exists();
+@endphp
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -7,7 +10,7 @@
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title> @yield('title') | {{ config('app.name', 'Laravel') }}</title>
+    <title>@yield('title', 'Inicio') | {{ config('app.name', 'Laravel') }}</title>
 
     <!-- Fonts -->
     <link rel="dns-prefetch" href="//fonts.gstatic.com">
@@ -16,9 +19,6 @@
     <!-- Scripts -->
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
 </head>
-@php
-    $usersCount = \App\Models\User::where('type','admin')->exists();
-@endphp
 <body style="background-color: #f4f6f8">
     <div id="app">
         <nav class="navbar navbar-expand-md navbar-light bg-white shadow-sm fixed-top main-header"
@@ -84,7 +84,7 @@
         <main class="main-content @if(!Auth::check()) ms-0 @endif">
             <div class="content-header">
                 <div class="container-fluid mb-4">
-                    <h1>@yield('title')</h1>
+                    @if(Auth::check()) <h1>@yield('title') @endif</h1>
                 </div>
             </div>
             @yield('content')

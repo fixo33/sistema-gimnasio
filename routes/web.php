@@ -2,9 +2,6 @@
 
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\TransactionController;
-use App\Models\Budget;
-use App\Models\Operation;
-use App\Models\Transaction;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -27,8 +24,8 @@ Route::middleware('auth')->group(function () {
         return redirect('home');
     });
     Route::middleware('admin')->group(function () {
-        Route::view('users', 'admin.index', ['page' => 'Usuarios'])->name('users');
-        Route::view('sucursales', 'admin.index', ['page' => 'Sucursales'])->name('sucursales');
+        Route::view('/users', 'admin.index', ['page' => 'Usuarios'])->name('users');
+        Route::view('/sucursales', 'admin.index', ['page' => 'Sucursales'])->name('sucursales');
     });
     Route::view('/expenses', 'admin.index', ['page' => 'Servicio de Egresos'])->name('expenses');
     Route::view('/corte', 'admin.index', ['page' => 'Corte de Caja'])->name('corte');
@@ -37,5 +34,4 @@ Route::middleware('auth')->group(function () {
     Route::view('/presupuesto', 'admin.index', ['page' => 'Presupuesto'])->name('presupuesto');
     Route::get('/report/download', [TransactionController::class, 'export']);
     Route::get('/budget/download/{budget}', [BudgetController::class, 'export']);
-
 });

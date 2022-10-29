@@ -9,7 +9,6 @@ import { createApp } from "vue";
 import App from "./components/App.vue";
 import router from "./router";
 
-// console.log("Montate esta");
 /**
  * Next, we will create a fresh Vue application instance. You may then begin
  * registering components with the application instance so they are ready
@@ -17,7 +16,6 @@ import router from "./router";
  */
 
 const app = createApp({});
-// import ExampleComponent from "./components/ExampleComponent.vue";
 app.component("panel-component", App);
 
 /**
