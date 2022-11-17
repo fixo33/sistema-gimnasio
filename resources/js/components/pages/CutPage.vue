@@ -9,16 +9,22 @@ export default {
             sucursal_id: "",
             listSucursal: [],
             listEgresosDescription: [],
-            baseExpend: { amount: "", description_id: "" },
+            baseExpend: {
+                amount: "",
+                description_id: "",
+                general_description: "",
+            },
             listExpend: [],
             listIncome: [
                 {
                     amount: "",
-                    description: "Venta de suscripciones",
+                    income_description: "Venta de suscripciones",
+                    general_description: "",
                 },
                 {
                     amount: "",
-                    description: "Venta de productos",
+                    income_description: "Venta de productos",
+                    general_description: "",
                 },
             ],
         };
@@ -70,7 +76,7 @@ export default {
                     { ...baseTrans },
                     {
                         type: "ingreso",
-                        income_description: item.description,
+                        // income_description: item.income_description,
                     }
                 );
                 listTransactions.push(Object.assign({ ...item }, newItem));
@@ -90,21 +96,35 @@ export default {
                 transactions: listTransactions,
             };
             try {
-                const response = await axios.post(
-                    "/api/boxcuts/register",
-                    data
-                );
-                // console.log({ data });
-                // console.log(response.data);
-                toast.fire({
-                    icon: "success",
-                    title: `Corte de caja registrado!`,
+                const confirm = await Swal.fire({
+                    title: "Está seguro que desea guardar?",
+                    // text: "Esta acción no se podrá revertir!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#3085d6",
+                    cancelButtonColor: "#d33",
+                    cancelButtonText: "Cancelar",
+                    confirmButtonText: "Si",
                 });
-                this.clearData();
+
+                if (confirm.isConfirmed) {
+                    const response = await axios.post(
+                        "/api/boxcuts/register",
+                        data
+                    );
+                    // console.log({ data });
+                    // console.log(response.data);
+                    toast.fire({
+                        icon: "success",
+                        title: `Corte de caja registrado!`,
+                    });
+                    this.clearData();
+                }
             } catch (error) {
                 console.log(error);
                 Swal.fire("Fallido!", "Se produjo un error", "error");
             }
+            console.log("fue cancelado");
         },
         clearData() {
             this.turno = "matutino";
@@ -112,7 +132,9 @@ export default {
             if (this.listSucursal.length > 0)
                 this.sucursal_id = this.listSucursal[0].id;
             this.listIncome[0].amount = "";
+            this.listIncome[0].general_description = "";
             this.listIncome[1].amount = "";
+            this.listIncome[1].general_description = "";
             this.listExpend.length = 0;
             this.init();
         },
@@ -173,6 +195,28 @@ export default {
                 class="form-control"
             />
         </div>
+        <div class="col-md-6">
+            <label for="description_subscription" class="form-label"
+                >Descripción v/s</label
+            >
+            <input
+                v-model="listIncome[0].general_description"
+                id="description_subscription"
+                type="text"
+                class="form-control"
+            />
+        </div>
+        <div class="col-md-6">
+            <label for="description_product" class="form-label"
+                >Descripción v/p</label
+            >
+            <input
+                v-model="listIncome[1].general_description"
+                id="description_product"
+                type="text"
+                class="form-control"
+            />
+        </div>
     </div>
 
     <div class="mb-3 d-flex justify-content-between">
@@ -187,7 +231,7 @@ export default {
         :key="item"
         :id="index"
     >
-        <div class="col-md-4">
+        <div class="col-md-2">
             <label :for="'amount_egreso_' + index" class="form-label"
                 >Monto</label
             >
@@ -198,7 +242,7 @@ export default {
                 class="form-control"
             />
         </div>
-        <div class="col-md-6">
+        <div class="col-md-4">
             <label :for="'list_egresos_' + index" class="form-label"
                 >Lista de egresos</label
             >
@@ -211,6 +255,17 @@ export default {
                     {{ eg.name }}
                 </option>
             </select>
+        </div>
+        <div class="col-md-4">
+            <label :for="'description_egreso_' + index" class="form-label"
+                >Descripción</label
+            >
+            <input
+                :id="'description_egreso_' + index"
+                type="text"
+                class="form-control"
+                v-model="item.general_description"
+            />
         </div>
         <div class="col-md-2 d-flex justify-content-end">
             <button

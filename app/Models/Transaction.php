@@ -10,7 +10,7 @@ class Transaction extends Model
     use HasFactory;
 
     protected $table = 'transactions';
-    protected $fillable = ['admission_date','shift','type','income_description','expense_id','user_id','sucursal_id','boxcut_id','amount'];
+    protected $fillable = ['admission_date','shift','type','general_description','income_description','expense_id','user_id','sucursal_id','boxcut_id','amount'];
 
     public function expense()
     {
