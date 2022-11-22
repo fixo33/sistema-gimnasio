@@ -22,7 +22,7 @@ class BudgetController extends Controller
             $operation->budget_id = $budget->id;
             $operation->save();
         }
-        return response()->json(['request' => $request->all(), 'budget' => $budget], 200);
+        return response()->json(['data' => $budget], 200);
     }
 
     /**
@@ -33,7 +33,7 @@ class BudgetController extends Controller
     public function index()
     {
         $budgets = Budget::all();
-        return response()->json(['budgets' => $budgets]);
+        return response()->json(['data' => $budgets]);
     }
 
     /**
@@ -75,7 +75,7 @@ class BudgetController extends Controller
                 'sucursal' => $opr->sucursal->name
             );
         }
-        return response()->json(['operations' => $operations]);
+        return response()->json(['data' => $operations]);
     }
 
     /**

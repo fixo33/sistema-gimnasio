@@ -27,8 +27,8 @@ export default {
     <EditorPrimary
         :columns="cols"
         :formColumns="formCols"
-        :_item="sucursal"
-        :_items="sucursales"
+        v-model:_item="sucursal"
+        v-model:_items="sucursales"
         :title="'Sucursales'"
         :dbtable="'sucursales'"
         :methodUpdate="'put'"

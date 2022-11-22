@@ -60,13 +60,13 @@ export default {
             // listSucursal
             const response = await axios.get(`/api/sucursales`);
             this.response = response.data;
-            this.listSucursal = response.data.sucursales;
+            this.listSucursal = response.data.data;
             this.sucursal_id = this.listSucursal[0].id;
         },
         async getTypePayments() {
-            const response = await axios.get(`/api/payments`);
+            const response = await axios.get(`/api/payment-list`);
             this.response = response.data;
-            this.listTypePayments = response.data.payments;
+            this.listTypePayments = response.data.data;
             if (this.listTypePayments.length > 0) {
                 this.payment_id = this.listTypePayments[0].id;
                 this.listFijos = this.listTypePayments.filter(
@@ -154,11 +154,11 @@ export default {
         },
         async getBudgets() {
             const response = await axios.get(`/api/budgets`);
-            this.items = response.data.budgets;
+            this.items = response.data.data;
         },
         async showOperations(id) {
             const response = await axios.get(`/api/budgets/${id}`);
-            const operations = response.data.operations;
+            const operations = response.data.data;
             console.log({ operations });
             this.itemsOpr = operations;
             const myModal = new Modal(

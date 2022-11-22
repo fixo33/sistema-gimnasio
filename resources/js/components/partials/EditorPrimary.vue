@@ -21,6 +21,7 @@ export default {
         deleteData: Function,
         methodUpdate: { type: String, default: "post" },
     },
+    emits: ["update:_item", "update:_items"],
     data() {
         return {
             action: "get",
@@ -37,7 +38,8 @@ export default {
         async getItems() {
             const response = await axios.get(`/api/${this.dbtable}`);
             this.response = response.data;
-            this.items = response.data[this.dbtable];
+            // this.items = response.data[this.dbtable];
+            this.$emit("update:_items", response.data.data);
         },
         async editItem(obj) {
             this.action = "edit";
@@ -45,20 +47,21 @@ export default {
             if (typeof this.item.image !== "undefined") this.item.image = null;
             if (typeof this.item.cv !== "undefined") this.item.cv = null;
             if (typeof this.item.icon !== "undefined") this.item.icon = null;
+            this.$emit("update:_item", this.item);
         },
         async saveItem() {
             const formData = new FormData();
             const payload = {};
 
-            for (const mykey of Object.keys(this.item)) {
+            for (const mykey of Object.keys(this._item)) {
                 if (
-                    this.item[mykey] &&
+                    this._item[mykey] &&
                     !["id", "user_id", "created_at", "updated_at"].includes(
                         mykey
                     )
                 ) {
-                    formData.append(mykey, this.item[mykey]);
-                    payload[mykey] = this.item[mykey];
+                    formData.append(mykey, this._item[mykey]);
+                    payload[mykey] = this._item[mykey];
                 }
             }
 
@@ -76,22 +79,23 @@ export default {
                     };
                     if (this.methodUpdate == "post") {
                         response = await axios.post(
-                            `/api/${this.dbtable}/update/${this.item.id}`,
+                            `/api/${this.dbtable}/update/${this._item.id}`,
                             formData,
                             headers
                         );
                     } else {
                         response = await axios.put(
-                            `/api/${this.dbtable}/${this.item.id}`,
+                            `/api/${this.dbtable}/${this._item.id}`,
                             payload
                         );
                     }
                     msg = "updated";
                 }
 
-                for (const mykey of Object.keys(this.item)) {
+                for (const mykey of Object.keys(this._item)) {
                     this.item[mykey] = null;
                 }
+                this.$emit("update:_item", this.item);
 
                 await this.getItems();
                 this.action = "get";
@@ -136,15 +140,20 @@ export default {
                 });
         },
         changeAction() {
-            for (const mykey of Object.keys(this.item)) {
+            for (const mykey of Object.keys(this._item)) {
                 this.item[mykey] = null;
             }
+            this.$emit("update:_item", this.item);
             this.action = this.action == "get" ? "create" : "get";
         },
     },
     watch: {
         action(newValue) {
             this.textAction = newValue == "get" ? "Crear" : "Regresar";
+        },
+        _item(newValue) {
+            Object.assign(this.item, newValue);
+            this.$emit("update:_item", newValue);
         },
     },
 };
@@ -160,13 +169,13 @@ export default {
     <CustomTable
         v-if="action == 'get'"
         :columns="cols"
-        :items="items"
+        :items="_items"
         :editData="editItem"
         :deleteData="deleteItem"
     />
     <CustomForm
         v-if="action == 'create' || action == 'edit'"
-        v-model="item"
+        v-model="_item"
         :columns="formCols"
         :saveData="saveItem"
     >

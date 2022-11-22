@@ -15,7 +15,7 @@ class SucursalController extends Controller
     public function index()
     {
         $sucursales = Sucursal::all();
-        return response()->json(['sucursales' => $sucursales]);
+        return response()->json(['data' => $sucursales]);
     }
 
     /**
@@ -39,7 +39,7 @@ class SucursalController extends Controller
         $sucursal = new Sucursal($request->all());
         $sucursal->save();
 
-        return response()->json(['sucursal' => $sucursal]);
+        return response()->json(['data' => $sucursal]);
     }
 
     /**
@@ -61,7 +61,7 @@ class SucursalController extends Controller
      */
     public function edit(Sucursal $sucursale)
     {
-        return response()->json(['sucursal' => $sucursale]);
+        return response()->json(['data' => $sucursale]);
     }
 
     /**
@@ -74,7 +74,7 @@ class SucursalController extends Controller
     public function update(Request $request, Sucursal $sucursale)
     {
         $sucursale->update($request->all());
-        return response()->json(['sucursal' => $sucursale->id]);
+        return response()->json(['data' => $sucursale->id]);
     }
 
     /**

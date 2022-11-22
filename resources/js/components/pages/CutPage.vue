@@ -33,6 +33,7 @@ export default {
         this.getSucursales();
         await this.getListEgresos();
         this.init();
+        this.notice();
     },
     methods: {
         init() {
@@ -56,13 +57,15 @@ export default {
             // listSucursal
             const response = await axios.get(`/api/sucursales`);
             this.response = response.data;
-            this.listSucursal = response.data.sucursales;
+            this.listSucursal = response.data.data;
             this.sucursal_id = this.listSucursal[0].id;
         },
         async getListEgresos() {
             const response = await axios.get(`/api/expenses`);
             this.response = response.data;
-            this.listEgresosDescription = response.data.expenses;
+            this.listEgresosDescription = response.data.data.sort((a, b) =>
+                a.name > b.name ? 1 : -1
+            );
         },
         async saveCut() {
             const listTransactions = [];
@@ -137,6 +140,32 @@ export default {
             this.listIncome[1].general_description = "";
             this.listExpend.length = 0;
             this.init();
+        },
+        async notice() {
+            const { data } = await axios.get(`/api/payment-record?notice=1`);
+            const records = data.data;
+
+            if (records.length) {
+                let list = `<h4>${FullDay}</h4>`;
+
+                list += "<ul class='list-group'>";
+                records.forEach((r) => {
+                    list += `<li class='list-group-item list-group-item-warning d-flex justify-content-between'><span><strong>${r.payment}</strong> - ${r.sucursal}</span>  <span>$${r.amount}</span></li>`;
+                });
+                list += "</ul>";
+
+                await Swal.fire({
+                    title: "Pagos pendientes del día",
+                    text: "2022-11-22",
+                    html: list,
+                    icon: "warning",
+                    showCancelButton: false,
+                    confirmButtonColor: "#3085d6",
+                    cancelButtonColor: "#d33",
+                    cancelButtonText: "Cancelar",
+                    confirmButtonText: "OK",
+                });
+            }
         },
     },
 };

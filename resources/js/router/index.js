@@ -1,55 +1,63 @@
 import { createRouter, createWebHistory } from "vue-router";
 
-import Users from "../components/pages/UsersPage.vue";
-import Expense from "../components/pages/ExpensePage.vue";
-import Sucursal from "../components/pages/SucursalPage.vue";
-import Cut from "../components/pages/CutPage.vue";
-import Payment from "../components/pages/PaymentPage.vue";
-import Budget from "../components/pages/BudgetPage.vue";
-import Report from "../components/pages/ReportPage.vue";
+import {
+    UsersPage,
+    ExpensePage,
+    SucursalPage,
+    CutPage,
+    PaymentPage as PaymentListPage,
+    BudgetPage,
+    ReportPage,
+    PaymentRecordPage,
+} from "../components/pages";
 
 const routes = [
     {
         path: "/home",
         name: "Expense",
-        component: Expense,
+        component: ExpensePage,
         // meta: { requiresAuth: true },
     },
     {
         path: "/users",
         name: "User",
-        component: Users,
+        component: UsersPage,
         // meta: { requiresAuth: true },
     },
     {
         path: "/expenses",
         name: "Expense",
-        component: Expense,
+        component: ExpensePage,
     },
     {
         path: "/sucursales",
         name: "Sucursal",
-        component: Sucursal,
+        component: SucursalPage,
     },
     {
         path: "/corte",
         name: "Corte",
-        component: Cut,
+        component: CutPage,
     },
     {
-        path: "/payments",
+        path: "/payment-list",
         name: "Payment",
-        component: Payment,
+        component: PaymentListPage,
+    },
+    {
+        path: "/payment-record",
+        name: "PaymentRecord",
+        component: PaymentRecordPage,
     },
     {
         path: "/presupuesto",
         name: "Presupuesto",
-        component: Budget,
+        component: BudgetPage,
     },
     {
         path: "/reportes",
         name: "Reporte",
-        component: Report,
+        component: ReportPage,
     },
 ];
 

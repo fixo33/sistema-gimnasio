@@ -21,7 +21,7 @@ export default {
         async getSucursales() {
             const response = await axios.get(`/api/sucursales`);
             this.response = response.data;
-            this.optionsSucursal = response.data.sucursales;
+            this.optionsSucursal = response.data.data;
         },
         async generateReport() {
             if (!this.sucursalSelected || this.sucursalSelected.length === 0) {

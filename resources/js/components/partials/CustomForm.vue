@@ -12,9 +12,9 @@ export default {
             <label :for="col.name" class="form-label">{{ col.title }}</label>
 
             <input
-                v-if="col.text != 'textarea'"
+                v-if="col.type != 'textarea'"
                 :id="col.name"
-                :type="col.text"
+                :type="col.type"
                 class="form-control"
                 :value="modelValue[col.name]"
                 :placeholder="col.placeholder"

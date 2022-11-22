@@ -4,9 +4,7 @@ export default {
     components: {
         EditorPrimary,
     },
-    mounted() {
-        console.log("ref", this.$refs.editorComponent.items);
-    },
+    mounted() {},
     data() {
         return {
             payment: { id: "", name: "", type: "" },
@@ -35,10 +33,10 @@ export default {
     <EditorPrimary
         :columns="cols"
         :formColumns="formCols"
-        :_item="payment"
-        :_items="payments"
-        :title="'Programación de Pagos'"
-        :dbtable="'payments'"
+        v-model:_item="payment"
+        v-model:_items="payments"
+        :title="'Lista de Pagos'"
+        :dbtable="'payment-list'"
         :methodUpdate="'put'"
         ref="editorComponent"
     >
@@ -47,7 +45,7 @@ export default {
                 <label for="type" class="form-label">Seleccionar Tipo</label>
                 <select
                     id="type"
-                    v-model="$refs.editorComponent.item.type"
+                    v-model="payment.type"
                     class="form-control"
                     required
                 >

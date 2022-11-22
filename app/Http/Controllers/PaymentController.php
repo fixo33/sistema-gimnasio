@@ -15,7 +15,7 @@ class PaymentController extends Controller
     public function index()
     {
         $payments = Payment::all();
-        return response()->json(['payments' => $payments]);
+        return response()->json(['data' => $payments]);
     }
 
     /**
@@ -39,7 +39,7 @@ class PaymentController extends Controller
         $payment = new Payment($request->all());
         $payment->save();
 
-        return response()->json(['payment' => $payment]);
+        return response()->json(['data' => $payment]);
     }
 
     /**
@@ -59,9 +59,9 @@ class PaymentController extends Controller
      * @param  \App\Models\Payment  $payment
      * @return \Illuminate\Http\Response
      */
-    public function edit(Payment $payment)
+    public function edit(Payment $payment_list)
     {
-        return response()->json(['payment' => $payment]);
+        return response()->json(['data' => $payment_list]);
     }
 
     /**
@@ -71,10 +71,10 @@ class PaymentController extends Controller
      * @param  \App\Models\Payment  $payment
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, Payment $payment)
+    public function update(Request $request, Payment $payment_list)
     {
-        $payment->update($request->all());
-        return response()->json(['payment' => $payment]);
+        $payment_list->update($request->all());
+        return response()->json(['data' => $payment_list]);
     }
 
     /**
@@ -83,8 +83,8 @@ class PaymentController extends Controller
      * @param  \App\Models\Payment  $payment
      * @return \Illuminate\Http\Response
      */
-    public function destroy(Payment $payment)
+    public function destroy(Payment $payment_list)
     {
-        $payment->delete();
+        $payment_list->delete();
     }
 }

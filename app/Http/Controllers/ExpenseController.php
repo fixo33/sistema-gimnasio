@@ -15,7 +15,7 @@ class ExpenseController extends Controller
     public function index()
     {
         $expenses = Expense::all();
-        return response()->json(['expenses' => $expenses]);
+        return response()->json(['data' => $expenses]);
     }
 
     /**
@@ -39,7 +39,7 @@ class ExpenseController extends Controller
         $expense = new Expense($request->all());
         $expense->save();
 
-        return response()->json(['expense' => $expense]);
+        return response()->json(['data' => $expense]);
     }
 
     /**
@@ -61,7 +61,7 @@ class ExpenseController extends Controller
      */
     public function edit(Expense $expense)
     {
-        return response()->json(['expense' => $expense]);
+        return response()->json(['data' => $expense]);
     }
 
     /**
@@ -74,7 +74,7 @@ class ExpenseController extends Controller
     public function update(Request $request, Expense $expense)
     {
         $expense->update($request->all());
-        return response()->json(['expense' => $expense]);
+        return response()->json(['data' => $expense]);
     }
 
     /**

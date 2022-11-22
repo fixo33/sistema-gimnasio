@@ -31,7 +31,8 @@ Route::middleware('auth')->group(function () {
     Route::view('/expenses', 'admin.index', ['page' => 'Servicio de Egresos'])->name('expenses');
     Route::view('/corte', 'admin.index', ['page' => 'Corte de Caja'])->name('corte');
     Route::view('/reportes', 'admin.index', ['page' => 'Reportes'])->name('reporte');
-    Route::view('/payments', 'admin.index', ['page' => 'Programación de Pagos'])->name('payments');
+    Route::view('/payment-list', 'admin.index', ['page' => 'Lista de Pagos'])->name('payments.list');
+    Route::view('/payment-record', 'admin.index', ['page' => 'Registro de Pagos'])->name('payments.record');
     Route::view('/presupuesto', 'admin.index', ['page' => 'Presupuesto'])->name('presupuesto');
     Route::get('/report/download', [TransactionController::class, 'export']);
     Route::get('/budget/download/{budget}', [BudgetController::class, 'export']);

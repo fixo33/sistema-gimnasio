@@ -5,6 +5,7 @@ use App\Http\Controllers\BoxcutController;
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PaymentRecordController;
 use App\Http\Controllers\SucursalController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
@@ -21,14 +22,18 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/user', function (Request $request) {
+        return $request->user();
+    });
+
+    Route::resource('/users', UserController::class);
+    Route::resource('/expenses', ExpenseController::class);
+    Route::resource('/sucursales', SucursalController::class);
+    Route::resource('/payment-list', PaymentController::class);
+    Route::resource('/payment-record', PaymentRecordController::class);
+    Route::resource('/budgets', BudgetController::class);
+    Route::post('/boxcuts/register', [BoxcutController::class, 'register']);
+    Route::post('/budgets/register', [BudgetController::class, 'register']);
 });
 
-Route::resource('/users', UserController::class)->middleware('auth:sanctum');
-Route::resource('/expenses', ExpenseController::class)->middleware('auth:sanctum');
-Route::resource('/sucursales', SucursalController::class)->middleware('auth:sanctum');
-Route::resource('/payments', PaymentController::class)->middleware('auth:sanctum');
-Route::resource('/budgets', BudgetController::class)->middleware('auth:sanctum');
-Route::post('/boxcuts/register', [BoxcutController::class, 'register'])->middleware('auth:sanctum');
-Route::post('/budgets/register', [BudgetController::class, 'register'])->middleware('auth:sanctum');

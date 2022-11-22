@@ -20,7 +20,7 @@ class BoxcutController extends Controller
             $transaction->boxcut_id = $boxcut->id;
             $transaction->save();
         }
-        return response()->json(['request' => $request->all(), 'boxcut' => $boxcut], 200);
+        return response()->json(['request' => $request->all(), 'data' => $boxcut], 200);
     }
 
 }

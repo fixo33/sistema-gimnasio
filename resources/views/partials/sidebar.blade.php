@@ -40,8 +40,13 @@
         </a>
       </li>
       <li>
-        <a href="{{ route('payments') }}" class="nav-link {{ Request::is('payments') ? 'active' : 'text-white' }}">
-          <i class="fa-solid fa-table-list me-1"></i> Programación de pagos
+        <a href="{{ route('payments.list') }}" class="nav-link {{ Request::routeIs('payments.list') ? 'active' : 'text-white' }}">
+          <i class="fa-solid fa-table-list me-1"></i> Lista de pagos
+        </a>
+      </li>
+      <li>
+        <a href="{{ route('payments.record') }}" class="nav-link {{ Request::routeIs('payments.record') ? 'active' : 'text-white' }}">
+          <i class="fa-solid fa-table-list me-1"></i> Registro de pagos
         </a>
       </li>
       <li>
