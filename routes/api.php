@@ -7,6 +7,7 @@ use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PaymentRecordController;
 use App\Http\Controllers\SucursalController;
+use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -34,6 +35,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::resource('/payment-record', PaymentRecordController::class);
     Route::resource('/budgets', BudgetController::class);
     Route::post('/boxcuts/register', [BoxcutController::class, 'register']);
-    Route::post('/budgets/register', [BudgetController::class, 'register']);
+    Route::post('/boxcuts/savefile', [BoxcutController::class, 'saveFiles']);
+    // Route::resource('/transactions', TransactionController::class);
+    Route::get('/transactions', [TransactionController::class, 'index']);
+    Route::post('/transactions/files', [TransactionController::class, 'handleFiles']);
 });
 

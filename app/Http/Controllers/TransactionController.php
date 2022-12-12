@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Exports\TransactionsExport;
+use App\Models\Transaction;
+use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
 
 class TransactionController extends Controller
@@ -18,5 +20,74 @@ class TransactionController extends Controller
                 $data['fecha_final'],
                 $sucursal_ids
             ), 'reporte-'.$data['fecha_inicial'].'-a-'.$data['fecha_final'].'.xlsx');
+    }
+
+    public function index(Request $request)
+    {
+        $transactions = Transaction::whereType('egreso')
+            ->join('expenses','transactions.expense_id','=','expenses.id')
+            ->select('transactions.*', 'expenses.name as expense');
+
+        if ($request->fecha_inicial || $request->fecha_final) {
+            $sucursales = explode(',', $request->sucursales);
+            $transactions = $transactions
+            ->whereBetween('admission_date',[$request->fecha_inicial , $request->fecha_final])
+            ->where(function($query) use ($sucursales) {
+                foreach ($sucursales as $idSuc) {
+                    $query = $query->orWhere('sucursal_id', $idSuc);
+                }
+            });
+        }
+        $transactions = $transactions->orderBy('id', 'desc')->get();
+
+
+        return response()->json([
+            'transactions' => $transactions
+        ]);
+    }
+
+    public function handleFiles(Request $request)
+    {
+        $transaction = Transaction::find($request->tr_id);
+        $status = false;
+        $link = null;
+
+        switch ($request->action) {
+            case 'add':
+                if ($request->file('file')) {
+                    if ($transaction->file) Storage::disk('public')->delete('files/' . $transaction->file);
+                    $file = $request->file('file');
+                    $extension = $file->getClientOriginalExtension();
+                    $fileName = md5(time()) . '.' . $extension; // a unique file name
+
+                    $disk = Storage::disk('public');
+                    $disk->putFileAs('files', $file, $fileName);
+                    $transaction->file = $fileName;
+
+                    $transaction->save();
+                    $status = true;
+                }
+                break;
+            case 'view':
+                $link = asset("storage/$transaction->file");
+                $status = true;
+                break;
+            case 'delete':
+                if ($transaction->file)
+                    Storage::disk('public')->delete('files/' . $transaction->file);
+                $transaction->file = null;
+                $transaction->save();
+                $status = true;
+                break;
+
+            default:
+                # code...
+                break;
+        }
+
+        return response()->json([
+            'status' => $status,
+            'data' => $link,
+        ]);
     }
 }

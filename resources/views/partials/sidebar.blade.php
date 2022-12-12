@@ -1,3 +1,68 @@
+@php
+    $isAdmin = Auth::check() && Auth::user()->isAdmin();
+    $menu = [
+        [
+            'route' => 'home',
+            'icon' => 'fa-home',
+            'text' => 'Inicio',
+            'access' => true,
+        ],
+        [
+            'route' => 'users',
+            'icon' => 'fa-user',
+            'text' => 'Usuarios',
+            'access' => $isAdmin,
+        ],
+        [
+            'route' => 'expenses',
+            'icon' => 'fa-table-list',
+            'text' => 'Servicios de egresos',
+            'access' => true,
+        ],
+        [
+            'route' => 'sucursales',
+            'icon' => 'fa-building',
+            'text' => 'Sucursales',
+            'access' => $isAdmin,
+        ],
+        [
+            'route' => 'corte',
+            'icon' => 'fa-box-archive',
+            'text' => 'Corte de caja',
+            'access' => true,
+        ],
+        [
+            'route' => 'payments.search',
+            'icon' => 'fa-search',
+            'text' => 'Buscar pagos',
+            'access' => true,
+        ],
+        [
+            'route' => 'reporte',
+            'icon' => 'fa-file-circle-plus',
+            'text' => 'Generar reportes',
+            'access' => true,
+        ],
+        [
+            'route' => 'payments.list',
+            'icon' => 'fa-table-list',
+            'text' => 'Lista de pagos',
+            'access' => true,
+        ],
+        [
+            'route' => 'payments.record',
+            'icon' => 'fa-table-list',
+            'text' => 'Registro de pagos',
+            'access' => true,
+        ],
+        [
+            'route' => 'presupuesto',
+            'icon' => 'fa-calculator',
+            'text' => 'Presupuesto',
+            'access' => true,
+        ],
+    ];
+@endphp
 <div class="d-flex flex-column flex-shrink-0 p-3 text-white bg-dark main-sidebar">
     <a class="d-flex text-white text-decoration-none justify-content-center"
         href="{{ url('/') }}">
@@ -5,55 +70,15 @@
     </a>
     <hr>
     <ul class="nav nav-pills flex-column mb-auto">
-      <li class="nav-item">
-        <a href="{{ route('home') }}" class="nav-link {{ Request::is('home') ? 'active' : 'text-white' }}" aria-current="page">
-          <i class="fa-solid fa-home me-1"></i> Inicio
-        </a>
-      </li>
-      @if(Auth::check() && Auth::user()->isAdmin())
-      <li>
-        <a href="{{ route('users') }}" class="nav-link {{ Request::is('users') ? 'active' : 'text-white' }}">
-            <i class="fa-solid fa-user me-1"></i> Usuarios
-        </a>
-      </li>
-      @endif
-      <li>
-        <a href="{{ route('expenses') }}" class="nav-link {{ Request::is('expenses') ? 'active' : 'text-white' }}">
-          <i class="fa-solid fa-table-list me-1"></i> Servicio de egresos
-        </a>
-      </li>
-      @if(Auth::check() && Auth::user()->isAdmin())
-      <li>
-        <a href="{{ route('sucursales') }}" class="nav-link {{ Request::is('sucursales') ? 'active' : 'text-white' }}">
-          <i class="fa-solid fa-building me-1"></i> Sucursales
-        </a>
-      </li>
-      @endif
-      <li>
-        <a href="{{ route('corte') }}" class="nav-link {{ Request::is('corte') ? 'active' : 'text-white' }}">
-          <i class="fa-solid fa-box-archive me-1"></i> Corte de Caja
-        </a>
-      </li>
-      <li>
-        <a href="{{ route('reporte') }}" class="nav-link {{ Request::is('reportes') ? 'active' : 'text-white' }}">
-          <i class="fa-solid fa-file-circle-plus me-1"></i> Generar reportes
-        </a>
-      </li>
-      <li>
-        <a href="{{ route('payments.list') }}" class="nav-link {{ Request::routeIs('payments.list') ? 'active' : 'text-white' }}">
-          <i class="fa-solid fa-table-list me-1"></i> Lista de pagos
-        </a>
-      </li>
-      <li>
-        <a href="{{ route('payments.record') }}" class="nav-link {{ Request::routeIs('payments.record') ? 'active' : 'text-white' }}">
-          <i class="fa-solid fa-table-list me-1"></i> Registro de pagos
-        </a>
-      </li>
-      <li>
-        <a href="{{ route('presupuesto') }}" class="nav-link {{ Request::is('presupuesto') ? 'active' : 'text-white' }}">
-          <i class="fa-solid fa-calculator me-1"></i> Presupuesto
-        </a>
-      </li>
+        @foreach ($menu as $li )
+            @if ($li['access'])
+                <li class="nav-item">
+                    <a href="{{ route($li['route']) }}" class="nav-link {{ Request::routeIs($li['route']) ? 'active' : 'text-white' }}" aria-current="page">
+                        <i class="fa-solid {{$li['icon']}} me-1"></i> {{$li['text']}}
+                    </a>
+                </li>
+            @endif
+        @endforeach
     </ul>
     {{-- <hr>
     <div class="dropdown">

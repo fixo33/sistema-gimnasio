@@ -9,6 +9,7 @@ import {
     BudgetPage,
     ReportPage,
     PaymentRecordPage,
+    SearchPaymentPage,
 } from "../components/pages";
 
 const routes = [
@@ -58,6 +59,11 @@ const routes = [
         path: "/reportes",
         name: "Reporte",
         component: ReportPage,
+    },
+    {
+        path: "/search-payments",
+        name: "Busqueda de pagos",
+        component: SearchPaymentPage,
     },
 ];
 

@@ -1,9 +1,11 @@
 <script>
 import axios from "axios";
+import FileUpload from "../partials/FileUpload.vue";
 
 export default {
     data() {
         return {
+            saving: false,
             turno: "matutino",
             fecha: new Date().toISOString().slice(0, 10),
             sucursal_id: "",
@@ -13,6 +15,7 @@ export default {
                 amount: "",
                 description_id: "",
                 general_description: "",
+                file: null,
             },
             listExpend: [],
             listIncome: [
@@ -67,7 +70,29 @@ export default {
                 a.name > b.name ? 1 : -1
             );
         },
+        async saveFiles(transactions) {
+            for (let i in transactions) {
+                let tr = transactions[i];
+                const formData = new FormData();
+                formData.append("tr_id", tr.id);
+                formData.append("file", this.listExpend[i].file);
+
+                try {
+                    const { data } = await axios.post(
+                        "/api/boxcuts/savefile",
+                        formData,
+                        {
+                            "Content-Type": "multipart/form-data",
+                        }
+                    );
+                } catch (error) {
+                    console.log(error);
+                    throw error;
+                }
+            }
+        },
         async saveCut() {
+            this.saving = true;
             const listTransactions = [];
             const baseTrans = {
                 admission_date: this.fecha,
@@ -109,14 +134,13 @@ export default {
                     cancelButtonText: "Cancelar",
                     confirmButtonText: "Si",
                 });
-
                 if (confirm.isConfirmed) {
-                    const response = await axios.post(
-                        "/api/boxcuts/register",
-                        data
-                    );
+                    const res = await axios.post("/api/boxcuts/register", data);
                     // console.log({ data });
                     // console.log(response.data);
+                    console.log(res);
+                    await this.saveFiles(res.data.transactions);
+
                     toast.fire({
                         icon: "success",
                         title: `Corte de caja registrado!`,
@@ -128,6 +152,7 @@ export default {
                 Swal.fire("Fallido!", "Se produjo un error", "error");
             }
             console.log("fue cancelado");
+            this.saving = false;
         },
         clearData() {
             this.turno = "matutino";
@@ -144,16 +169,13 @@ export default {
         async notice() {
             const { data } = await axios.get(`/api/payment-record?notice=1`);
             const records = data.data;
-
             if (records.length) {
                 let list = `<h4>${FullDay}</h4>`;
-
                 list += "<ul class='list-group'>";
                 records.forEach((r) => {
                     list += `<li class='list-group-item list-group-item-warning d-flex justify-content-between'><span><strong>${r.payment}</strong> - ${r.sucursal}</span>  <span>$${r.amount}</span></li>`;
                 });
                 list += "</ul>";
-
                 await Swal.fire({
                     title: "Pagos pendientes del día",
                     text: "2022-11-22",
@@ -168,6 +190,7 @@ export default {
             }
         },
     },
+    components: { FileUpload },
 };
 </script>
 <template>
@@ -296,7 +319,10 @@ export default {
                 v-model="item.general_description"
             />
         </div>
-        <div class="col-md-2 d-flex justify-content-end">
+        <div class="col-md-1 d-flex justify-content-center">
+            <FileUpload v-model="item.file" class="align-self-end" />
+        </div>
+        <div class="col-md-1 d-flex justify-content-end">
             <button
                 class="btn btn-danger align-self-end"
                 @click="deleteExpend(index)"
@@ -306,6 +332,12 @@ export default {
         </div>
     </div>
     <div class="mt-5 mb-3">
-        <button class="btn btn-primary" @click="saveCut">Guardar</button>
+        <button class="btn btn-primary" @click="saveCut">
+            <template v-if="saving"
+                ><i class="spinner-border spinner-border-sm me-2"></i
+                >Guardando...
+            </template>
+            <template v-else>Guardar</template>
+        </button>
     </div>
 </template>

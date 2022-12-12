@@ -1,12 +1,12 @@
 <script>
-import Multiselect from "vue-multiselect";
+import SearchFormat from "../partials/SearchFormat.vue";
 
 export default {
-    components: { Multiselect },
+    components: { SearchFormat },
     data() {
         return {
             fechaInicial: "",
-            fechaFinal: new Date().toISOString().slice(0, 10),
+            fechaFinal: "",
             sucursalSelected: null,
             optionsSucursal: [],
         };
@@ -18,11 +18,6 @@ export default {
         this.fechaInicial = d.toISOString().slice(0, 10);
     },
     methods: {
-        async getSucursales() {
-            const response = await axios.get(`/api/sucursales`);
-            this.response = response.data;
-            this.optionsSucursal = response.data.data;
-        },
         async generateReport() {
             if (!this.sucursalSelected || this.sucursalSelected.length === 0) {
                 toast.fire({
@@ -58,40 +53,12 @@ export default {
     <div class="mb-3">
         <h2>Generar reporte</h2>
     </div>
-    <div class="row g-3 mb-5">
-        <div class="col-md-4">
-            <label for="fecha_inicial" class="form-label">Fecha inicial</label>
-            <input
-                id="fecha_inicial"
-                type="date"
-                class="form-control"
-                v-model="fechaInicial"
-                required
-            />
-        </div>
-        <div class="col-md-4">
-            <label for="fecha_final" class="form-label">Fecha final</label>
-            <input
-                id="fecha_final"
-                type="date"
-                class="form-control"
-                v-model="fechaFinal"
-                required
-            />
-        </div>
-        <div class="col-md-4">
-            <label class="typo__label">Seleccionar sucursales</label>
-            <Multiselect
-                v-model="sucursalSelected"
-                :options="optionsSucursal"
-                :multiple="true"
-                track-by="name"
-                label="name"
-                placeholder="Elegir al menos una"
-                required
-            ></Multiselect>
-        </div>
-    </div>
+    <SearchFormat
+        v-model:fecha-inicial="fechaInicial"
+        v-model:fecha-final="fechaFinal"
+        v-model:sucursal-selected="sucursalSelected"
+    />
+
     <div class="mt-5 mb-3">
         <button class="btn btn-primary" @click="generateReport">Generar</button>
     </div>

@@ -6,3 +6,4 @@ export { default as PaymentRecordPage } from "./PaymentRecordPage.vue";
 export { default as ReportPage } from "./ReportPage.vue";
 export { default as SucursalPage } from "./SucursalPage.vue";
 export { default as UsersPage } from "./UsersPage.vue";
+export { default as SearchPaymentPage } from "./SearchPaymentPage.vue";

@@ -47,6 +47,7 @@ class UserController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'type' => $request->type
         ]);
 
         return response()->json(['message' => 'Registration successful'], 200);
@@ -112,6 +113,6 @@ class UserController extends Controller
      */
     public function destroy(User $user)
     {
-
+        $user->delete();
     }
 }

@@ -70,28 +70,44 @@ export default {
                     </template>
                 </td>
                 <td v-if="actions" class="d-flex justify-content-center">
-                    <!-- <button
-                        type="button"
-                        @click="editData(item)"
-                        class="btn btn-sm btn-primary me-1"
-                    >
-                        <i class="fa fa-pen"></i>Editar
-                    </button>
-                    <button
-                        type="button"
-                        @click="deleteData(item.id)"
-                        class="btn btn-sm btn-danger"
-                    >
-                        <i class="fa fa-trash"></i>Eliminar
-                    </button> -->
-                    <button
-                        v-for="bt in _buttons"
-                        type="button"
-                        @click="bt.fun(bt.key ? item[bt.key] : item)"
-                        :class="`btn btn-sm ${bt.class}`"
-                    >
-                        <i :class="bt.icon"></i>{{ bt.name }}
-                    </button>
+                    <template v-for="bt in _buttons">
+                        <div class="btn-group" v-if="bt.dropdown">
+                            <button
+                                type="button"
+                                :class="`btn btn-sm ${bt.class} dropdown-toggle`"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false"
+                            >
+                                <i :class="bt.icon"></i>{{ bt.name }}
+                            </button>
+                            <ul class="dropdown-menu">
+                                <template v-for="li in bt.dropdown">
+                                    <li v-if="li.show(item)">
+                                        <a
+                                            class="dropdown-item"
+                                            :class="li.class"
+                                            @click="li.fun(item)"
+                                            href="javascript:void(0)"
+                                        >
+                                            <i
+                                                v-if="li.icon"
+                                                :class="li.icon"
+                                            ></i>
+                                            {{ li.name }}</a
+                                        >
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
+                        <button
+                            v-else
+                            type="button"
+                            @click="bt.fun(bt.key ? item[bt.key] : item)"
+                            :class="`btn btn-sm ${bt.class}`"
+                        >
+                            <i :class="bt.icon"></i>{{ bt.name }}
+                        </button>
+                    </template>
                 </td>
             </tr>
         </tbody>
