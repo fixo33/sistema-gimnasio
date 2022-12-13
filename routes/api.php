@@ -34,7 +34,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::resource('/payment-list', PaymentController::class);
     Route::resource('/payment-record', PaymentRecordController::class);
     Route::resource('/budgets', BudgetController::class);
+    Route::get('/boxcuts', [BoxcutController::class, 'index']);
+    Route::delete('/boxcuts/{boxcut}', [BoxcutController::class, 'destroy']);
     Route::post('/boxcuts/register', [BoxcutController::class, 'register']);
+    Route::post('/boxcuts/update/{boxcut}', [BoxcutController::class, 'update']);
     Route::post('/boxcuts/savefile', [BoxcutController::class, 'saveFiles']);
     // Route::resource('/transactions', TransactionController::class);
     Route::get('/transactions', [TransactionController::class, 'index']);

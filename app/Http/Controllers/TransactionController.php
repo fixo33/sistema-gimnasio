@@ -37,6 +37,8 @@ class TransactionController extends Controller
                     $query = $query->orWhere('sucursal_id', $idSuc);
                 }
             });
+        } else {
+            $transactions = $transactions->limit(10);
         }
         $transactions = $transactions->orderBy('id', 'desc')->get();
 

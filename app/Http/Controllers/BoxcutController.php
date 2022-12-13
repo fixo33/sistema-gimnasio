@@ -42,10 +42,38 @@ class BoxcutController extends Controller
         ], 200);
     }
 
-    public function saveFiles(Request $request) {
-        if ($request->file('file')) {
-            $transaction = Transaction::find($request->tr_id);
+    public function update(Request $request, Boxcut $boxcut)
+    {
+        //return response()->json(['request' => $request->all()], 200);
+        try {
+            $boxcut->update($request->all());
+            $reTrs = [];
 
+            foreach ($request->transactions as $tr) {
+                $tr['file'] = null;
+                if( !isset($tr['id']) ) continue;
+                $transaction = Transaction::find($tr['id']);
+                $transaction->update($tr);
+
+                if ($tr['type'] == 'egreso') {
+                    $reTrs[] = $transaction;
+                }
+            }
+        } catch (Exception $e) {
+            dd($e);
+            return response()->json([$e], 500);
+        }
+
+        return response()->json([
+            // 'request' => $request->all(),
+            'data' => $boxcut,
+            'transactions' => $reTrs
+        ], 200);
+    }
+
+    public function saveFiles(Request $request) {
+        $transaction = Transaction::find($request->tr_id);
+        if ($request->file('file')) {
             $file = $request->file('file');
             $extension = $file->getClientOriginalExtension();
             $fileName = md5(time()) . '.' . $extension; // a unique file name
@@ -59,10 +87,42 @@ class BoxcutController extends Controller
             return response()->json([
                 'msg' => 'success'
             ], 200);
+        } else if ($transaction->file) {
+            Storage::disk('public')->delete('files/' . $transaction->file);
+            return response()->json([
+                'msg' => 'updated'
+            ], 200);
         }
         return response()->json([
             'msg' => null
         ], 200);
     }
 
+    public function index(Request $request)
+    {
+        $boxcuts = Boxcut::
+            with('transactions','transactions.sucursal','transactions.expense')
+            ->orderBy('id','desc')
+            ->paginate(10)
+        /*->map(function ($cut, $key) {
+            return [
+                'id' => $cut->id,
+                'registration_date' => $cut->registration_date,
+                'shift' => count($cut->transactions) > 0 ? $cut->transactions[0]->shift : '',
+                'sucursal' => count($cut->transactions) > 0 ? $cut->transactions[0]->sucursal->name : '',
+            ];
+        })*/;
+
+        return $boxcuts;
+    }
+
+    public function destroy(Boxcut $boxcut)
+    {
+        foreach ($boxcut->transactions as $tr) {
+            if ($tr->file) Storage::disk('public')->delete('files/' . $tr->file);
+        }
+        $boxcut->delete();
+
+        return response()->json(['msg', 'deleted']);
+    }
 }

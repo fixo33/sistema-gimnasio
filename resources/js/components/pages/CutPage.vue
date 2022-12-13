@@ -1,22 +1,48 @@
 <script>
 import axios from "axios";
 import FileUpload from "../partials/FileUpload.vue";
+import Table from "../partials/Table.vue";
+// import { Bootstrap5Pagination } from "laravel-vue-pagination";
+import Pagination from "../partials/Pagination.vue";
+import { Modal } from "bootstrap";
+import Multiselect from "vue-multiselect";
 
 export default {
+    components: {
+        Table,
+        FileUpload,
+        Pagination,
+        Multiselect,
+    },
+    created() {
+        this.baseExpend = {
+            amount: "",
+            description_id: "",
+            general_description: "",
+            file: null,
+        };
+        this.cols = [
+            { title: "Sucursal", key: "sucursal_name" },
+            { title: "Fecha", key: "registration_date" },
+            { title: "Turno", key: "shift_name" },
+        ];
+        this.colsDet = [
+            { title: "Descripción", key: "description" },
+            { title: "Monto", key: "amount" },
+        ];
+    },
     data() {
         return {
+            action: "get",
+            boxcuts: {},
+            boxcut_id: null,
             saving: false,
             turno: "matutino",
             fecha: new Date().toISOString().slice(0, 10),
-            sucursal_id: "",
+            sucursal_id: null,
+            itemsDet: [],
             listSucursal: [],
             listEgresosDescription: [],
-            baseExpend: {
-                amount: "",
-                description_id: "",
-                general_description: "",
-                file: null,
-            },
             listExpend: [],
             listIncome: [
                 {
@@ -30,26 +56,42 @@ export default {
                     general_description: "",
                 },
             ],
+            buttons: [
+                {
+                    name: "",
+                    fun: this.viewBoxcut,
+                    icon: "fa-solid fa-eye",
+                    class: "btn-info text-white me-1",
+                },
+                {
+                    name: "",
+                    key: "id",
+                    fun: this.editBoxcut,
+                    icon: "fa-solid fa-pencil",
+                    class: "btn-primary text-white me-1",
+                },
+                {
+                    name: "",
+                    key: "id",
+                    fun: this.deleteBoxcut,
+                    icon: "fa-solid fa-trash",
+                    class: "btn-danger text-white me-1",
+                },
+            ],
         };
-    },
-    async mounted() {
-        this.getSucursales();
-        await this.getListEgresos();
-        this.init();
-        this.notice();
     },
     methods: {
         init() {
             const base = Object.assign({}, { ...this.baseExpend });
             if (this.listEgresosDescription.length > 0)
-                base.description_id = this.listEgresosDescription[0].id;
+                base.description_id = this.listEgresosDescription[0];
             this.listExpend.push(base);
         },
         addExpend() {
             // console.log(this.listExpend.length);
             const base = Object.assign({}, this.baseExpend);
             if (this.listEgresosDescription.length > 0)
-                base.description_id = this.listEgresosDescription[0].id;
+                base.description_id = this.listEgresosDescription[0];
             this.listExpend.push(base);
             console.log(this.listExpend);
         },
@@ -59,13 +101,13 @@ export default {
         async getSucursales() {
             // listSucursal
             const response = await axios.get(`/api/sucursales`);
-            this.response = response.data;
+            // response.value = response.data;
             this.listSucursal = response.data.data;
             this.sucursal_id = this.listSucursal[0].id;
         },
         async getListEgresos() {
             const response = await axios.get(`/api/expenses`);
-            this.response = response.data;
+            // response.value = response.data;
             this.listEgresosDescription = response.data.data.sort((a, b) =>
                 a.name > b.name ? 1 : -1
             );
@@ -114,7 +156,7 @@ export default {
                     { ...baseTrans },
                     {
                         type: "egreso",
-                        expense_id: item.description_id,
+                        expense_id: item.description_id.id,
                     }
                 );
                 listTransactions.push(Object.assign({ ...item }, newItem));
@@ -135,17 +177,23 @@ export default {
                     confirmButtonText: "Si",
                 });
                 if (confirm.isConfirmed) {
-                    const res = await axios.post("/api/boxcuts/register", data);
+                    const path =
+                        this.action == "create"
+                            ? "register"
+                            : "update/" + this.boxcut_id;
+                    const res = await axios.post(`/api/boxcuts/${path}`, data);
                     // console.log({ data });
                     // console.log(response.data);
                     console.log(res);
                     await this.saveFiles(res.data.transactions);
+                    await this.getBoxcuts();
 
                     toast.fire({
                         icon: "success",
                         title: `Corte de caja registrado!`,
                     });
                     this.clearData();
+                    this.action = "get";
                 }
             } catch (error) {
                 console.log(error);
@@ -189,155 +237,340 @@ export default {
                 });
             }
         },
+        async getBoxcuts(page = 1) {
+            const res = await axios.get(`/api/boxcuts?page=${page}`);
+            this.boxcuts = res.data;
+            console.log(res);
+            this.boxcuts.data = this.boxcuts.data.map((item) =>
+                Object.assign(item, {
+                    shift_name: item.transactions[0]?.shift || "",
+                    sucursal_name: item.transactions[0]?.sucursal?.name || "",
+                })
+            );
+        },
+        deleteBoxcut(id) {
+            Swal.fire({
+                title: "Seguro que quieres eliminarlo?",
+                text: "Esta acción no se revertirá!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#3085d6",
+                cancelButtonColor: "#d33",
+                confirmButtonText: "Si, eliminalo!",
+            })
+                .then(async (result) => {
+                    if (result.value) {
+                        await axios.delete(`/api/boxcuts/${id}`);
+                        Swal.fire(
+                            "Deleted!",
+                            "Your file has been deleted.",
+                            "success"
+                        );
+                        await this.getBoxcuts();
+                    }
+                })
+                .catch((err) => {
+                    console.error(err);
+                    Swal.fire("Failed!", "There was something wrong", "error");
+                });
+        },
+        editBoxcut(id) {
+            const item = this.boxcuts.data.find((b) => b.id == id);
+            console.log("edit item", item);
+            this.boxcut_id = item.id;
+            this.fecha = item.registration_date;
+            this.sucursal_id = item.transactions[0]?.sucursal_id || null;
+            this.turno = item.transactions[0]?.shift || "";
+            // this.listIncome
+            /*amount: "",
+            description_id: "",
+            general_description: "",
+            file: null,
+             */
+
+            const formatIncome = ({
+                id,
+                general_description,
+                income_description,
+                amount,
+            }) => ({
+                id,
+                general_description,
+                income_description,
+                amount,
+            });
+
+            for (let i in this.listIncome) {
+                const indexLstInc = item.transactions.findIndex(
+                    (e) =>
+                        e.income_description ==
+                        this.listIncome[i].income_description
+                );
+                if (indexLstInc !== -1)
+                    this.listIncome[i] = formatIncome(
+                        item.transactions[indexLstInc]
+                    );
+            }
+
+            this.listExpend = item.transactions
+                .filter((i) => i.type == "egreso")
+                .map(({ id, amount, expense, file, general_description }) => ({
+                    id,
+                    amount,
+                    description_id: expense,
+                    general_description,
+                    file,
+                }));
+            this.action = "edit";
+        },
+        viewBoxcut(item) {
+            this.itemsDet = item.transactions.map((tr) => ({
+                amount: tr.amount,
+                description:
+                    tr.type == "egreso"
+                        ? tr?.expense?.name || ""
+                        : tr?.income_description || "",
+            }));
+            const myModal = new Modal(document.getElementById("detailModal"), {
+                keyboard: false,
+            });
+            myModal.toggle();
+        },
+        async addTagExpend(newValue, index) {
+            console.log("tag", newValue);
+            const res = await axios.post(`/api/expenses`, { name: newValue });
+            await this.getListEgresos();
+            this.listExpend[index].description_id = res.data.data;
+        },
     },
-    components: { FileUpload },
+    async mounted() {
+        await this.getBoxcuts();
+        await this.getSucursales();
+        await this.getListEgresos();
+        this.init();
+        await this.notice();
+    },
 };
 </script>
 <template>
-    <div class="row g-3 mb-5">
-        <div class="col-md-4">
-            <label for="sucursal" class="form-label">Sucursal</label>
-            <select id="sucursal" v-model="sucursal_id" class="form-control">
-                <option v-for="suc in listSucursal" :value="suc.id">
-                    {{ suc.name }}
-                </option>
-            </select>
-        </div>
-        <div class="col-md-4">
-            <label for="fecha" class="form-label">Fecha</label>
-            <input
-                id="fecha"
-                v-model="fecha"
-                type="date"
-                class="form-control"
-            />
-        </div>
-        <div class="col-md-4">
-            <label for="turno" class="form-label">Turno</label>
-            <select id="turno" v-model="turno" class="form-control">
-                <option value="matutino">Matutino</option>
-                <option value="vespertino">Vespertino</option>
-            </select>
-        </div>
-    </div>
-
-    <div class="mb-3">
-        <h4>Ingresos</h4>
-    </div>
-    <div class="row g-3 mb-5">
-        <div class="col-md-6">
-            <label for="amount_subscription" class="form-label"
-                >Venta de suscripciones</label
-            >
-            <input
-                id="amount_subscription"
-                v-model="listIncome[0].amount"
-                type="number"
-                class="form-control"
-            />
-        </div>
-        <div class="col-md-6">
-            <label for="amount_product" class="form-label"
-                >Venta de productos</label
-            >
-            <input
-                id="amount_product"
-                v-model="listIncome[1].amount"
-                type="number"
-                class="form-control"
-            />
-        </div>
-        <div class="col-md-6">
-            <label for="description_subscription" class="form-label"
-                >Descripción v/s</label
-            >
-            <input
-                v-model="listIncome[0].general_description"
-                id="description_subscription"
-                type="text"
-                class="form-control"
-            />
-        </div>
-        <div class="col-md-6">
-            <label for="description_product" class="form-label"
-                >Descripción v/p</label
-            >
-            <input
-                v-model="listIncome[1].general_description"
-                id="description_product"
-                type="text"
-                class="form-control"
-            />
-        </div>
-    </div>
-
-    <div class="mb-3 d-flex justify-content-between">
-        <h4>Egresos</h4>
-        <button class="btn btn-info text-white" @click="addExpend">
-            Agregar
-        </button>
-    </div>
-    <div
-        class="row g-3 mb-3"
-        v-for="(item, index) in listExpend"
-        :key="item"
-        :id="index"
-    >
-        <div class="col-md-2">
-            <label :for="'amount_egreso_' + index" class="form-label"
-                >Monto</label
-            >
-            <input
-                :id="'amount_egreso_' + index"
-                v-model="item.amount"
-                type="number"
-                class="form-control"
-            />
-        </div>
-        <div class="col-md-4">
-            <label :for="'list_egresos_' + index" class="form-label"
-                >Lista de egresos</label
-            >
-            <select
-                :id="'list_egresos_' + index"
-                class="form-control"
-                v-model="item.description_id"
-            >
-                <option v-for="eg in listEgresosDescription" :value="eg.id">
-                    {{ eg.name }}
-                </option>
-            </select>
-        </div>
-        <div class="col-md-4">
-            <label :for="'description_egreso_' + index" class="form-label"
-                >Descripción</label
-            >
-            <input
-                :id="'description_egreso_' + index"
-                type="text"
-                class="form-control"
-                v-model="item.general_description"
-            />
-        </div>
-        <div class="col-md-1 d-flex justify-content-center">
-            <FileUpload v-model="item.file" class="align-self-end" />
-        </div>
-        <div class="col-md-1 d-flex justify-content-end">
-            <button
-                class="btn btn-danger align-self-end"
-                @click="deleteExpend(index)"
-            >
-                Eliminar
+    <section v-if="action != 'get'">
+        <div class="mb-5">
+            <button class="btn btn-primary" @click="action = 'get'">
+                Regresar
             </button>
         </div>
-    </div>
-    <div class="mt-5 mb-3">
-        <button class="btn btn-primary" @click="saveCut">
-            <template v-if="saving"
-                ><i class="spinner-border spinner-border-sm me-2"></i
-                >Guardando...
-            </template>
-            <template v-else>Guardar</template>
-        </button>
-    </div>
+        <div class="row g-3 mb-5">
+            <div class="col-md-4">
+                <label for="sucursal" class="form-label">Sucursal</label>
+                <select
+                    id="sucursal"
+                    v-model="sucursal_id"
+                    class="form-control"
+                >
+                    <option v-for="suc in listSucursal" :value="suc.id">
+                        {{ suc.name }}
+                    </option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="fecha" class="form-label">Fecha</label>
+                <input
+                    id="fecha"
+                    v-model="fecha"
+                    type="date"
+                    class="form-control"
+                />
+            </div>
+            <div class="col-md-4">
+                <label for="turno" class="form-label">Turno</label>
+                <select id="turno" v-model="turno" class="form-control">
+                    <option value="matutino">Matutino</option>
+                    <option value="vespertino">Vespertino</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <h4>Ingresos</h4>
+        </div>
+        <div class="row g-3 mb-5">
+            <div class="col-md-6">
+                <label for="amount_subscription" class="form-label"
+                    >Venta de suscripciones</label
+                >
+                <input
+                    id="amount_subscription"
+                    v-model="listIncome[0].amount"
+                    type="number"
+                    class="form-control"
+                />
+            </div>
+            <div class="col-md-6">
+                <label for="amount_product" class="form-label"
+                    >Venta de productos</label
+                >
+                <input
+                    id="amount_product"
+                    v-model="listIncome[1].amount"
+                    type="number"
+                    class="form-control"
+                />
+            </div>
+            <div class="col-md-6">
+                <label for="description_subscription" class="form-label"
+                    >Descripción v/s</label
+                >
+                <input
+                    v-model="listIncome[0].general_description"
+                    id="description_subscription"
+                    type="text"
+                    class="form-control"
+                />
+            </div>
+            <div class="col-md-6">
+                <label for="description_product" class="form-label"
+                    >Descripción v/p</label
+                >
+                <input
+                    v-model="listIncome[1].general_description"
+                    id="description_product"
+                    type="text"
+                    class="form-control"
+                />
+            </div>
+        </div>
+
+        <div class="mb-3 d-flex justify-content-between">
+            <h4>Egresos</h4>
+            <button class="btn btn-info text-white" @click="addExpend">
+                Agregar
+            </button>
+        </div>
+        <div
+            class="row g-3 mb-3"
+            v-for="(item, index) in listExpend"
+            :key="item"
+            :id="index"
+        >
+            <div class="col-md-2">
+                <label :for="'amount_egreso_' + index" class="form-label"
+                    >Monto</label
+                >
+                <input
+                    :id="'amount_egreso_' + index"
+                    v-model="item.amount"
+                    type="number"
+                    class="form-control"
+                />
+            </div>
+            <div class="col-md-4">
+                <label :for="'list_egresos_' + index" class="form-label"
+                    >Lista de egresos</label
+                >
+                <select
+                    v-if="false"
+                    :id="'list_egresos_' + index"
+                    class="form-control"
+                    v-model="item.description_id"
+                >
+                    <option v-for="eg in listEgresosDescription" :value="eg.id">
+                        {{ eg.name }}
+                    </option>
+                </select>
+                <Multiselect
+                    v-model="item.description_id"
+                    :options="listEgresosDescription"
+                    :multiple="false"
+                    :taggable="true"
+                    @tag="addTagExpend($event, index)"
+                    track-by="name"
+                    label="name"
+                    placeholder="Elegir al menos una"
+                    ref="msl"
+                    required
+                ></Multiselect>
+            </div>
+            <div class="col-md-4">
+                <label :for="'description_egreso_' + index" class="form-label"
+                    >Descripción</label
+                >
+                <input
+                    :id="'description_egreso_' + index"
+                    type="text"
+                    class="form-control"
+                    v-model="item.general_description"
+                />
+            </div>
+            <div class="col-md-1 d-flex justify-content-center">
+                <FileUpload v-model="item.file" class="align-self-end" />
+            </div>
+            <div class="col-md-1 d-flex justify-content-end">
+                <button
+                    class="btn btn-danger align-self-end"
+                    @click="deleteExpend(index)"
+                >
+                    Eliminar
+                </button>
+            </div>
+        </div>
+        <div class="mt-5 mb-3">
+            <button class="btn btn-primary" @click="saveCut">
+                <template v-if="saving"
+                    ><i class="spinner-border spinner-border-sm me-2"></i
+                    >Guardando...
+                </template>
+                <template v-else>Guardar</template>
+            </button>
+        </div>
+    </section>
+    <section v-else>
+        <div class="mb-5">
+            <button class="btn btn-primary" @click="action = 'create'">
+                Registrar
+            </button>
+        </div>
+        <Table :columns="cols" :buttons="buttons" :items="boxcuts.data"></Table>
+        <div class="d-flex justify-content-center">
+            <Pagination :data="boxcuts" :pagination="getBoxcuts"></Pagination>
+        </div>
+        <div
+            class="modal fade"
+            id="detailModal"
+            tabindex="-1"
+            aria-labelledby="detailModalLabel"
+            aria-hidden="true"
+        >
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="detailModalLabel">
+                            Detalle
+                        </h5>
+                        <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close"
+                        ></button>
+                    </div>
+                    <div class="modal-body">
+                        <Table
+                            :columns="colsDet"
+                            :items="itemsDet"
+                            :actions="false"
+                        ></Table>
+                    </div>
+                    <div class="modal-footer">
+                        <button
+                            type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal"
+                        >
+                            Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 </template>

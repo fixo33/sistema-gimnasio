@@ -10,4 +10,9 @@ class Boxcut extends Model
     use HasFactory;
     protected $table = 'boxcuts';
     protected $fillable = ['registration_date'];
+
+    public function transactions()
+    {
+        return $this->hasMany(Transaction::class);
+    }
 }

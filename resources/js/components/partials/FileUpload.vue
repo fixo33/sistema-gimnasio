@@ -8,6 +8,9 @@ export default {
             selectedFile: null,
         };
     },
+    mounted() {
+        this.selectedFile = this.modelValue;
+    },
     methods: {
         addFile() {
             this.$refs.fileInput.click();
