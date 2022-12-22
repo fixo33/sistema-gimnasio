@@ -10,21 +10,6 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class BudgetController extends Controller
 {
-    public function register(Request $request)
-    {
-        $data = $request->all();
-        array_sum($data);
-        $budget = Budget::create(['month' => $data['month'], 'total' => $data['total']]);
-
-        foreach ($data['operations'] as $opr) {
-            if( $opr['amount'] == '' || $opr['amount'] === 0 || $opr['amount'] === '0') continue;
-            $operation = new Operation($opr);
-            $operation->budget_id = $budget->id;
-            $operation->save();
-        }
-        return response()->json(['data' => $budget], 200);
-    }
-
     /**
      * Display a listing of the resource.
      *
@@ -32,7 +17,7 @@ class BudgetController extends Controller
      */
     public function index()
     {
-        $budgets = Budget::all();
+        $budgets = Budget::with('operations', 'operations.sucursal', 'operations.payment')->orderBy('id', 'desc')->get();
         return response()->json(['data' => $budgets]);
     }
 
@@ -54,7 +39,17 @@ class BudgetController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $data = $request->all();
+        // array_sum($data);
+        $budget = Budget::create(['month' => $data['month'], 'total' => $data['total']]);
+
+        foreach ($data['operations'] as $opr) {
+            if( $opr['amount'] == '' || $opr['amount'] === 0 || $opr['amount'] === '0') continue;
+            $operation = new Operation($opr);
+            $operation->budget_id = $budget->id;
+            $operation->save();
+        }
+        return response()->json(['data' => $budget], 200);
     }
 
     /**
@@ -98,7 +93,23 @@ class BudgetController extends Controller
      */
     public function update(Request $request, Budget $budget)
     {
-        //
+        $data = $request->all();
+        // array_sum($data);
+        $budget->update($data);
+        // $budget = Budget::create(['month' => $data['month'], 'total' => $data['total']]);
+
+        foreach ($data['operations'] as $opr) {
+            if( $opr['amount'] == '' || $opr['amount'] === 0 || $opr['amount'] === '0') continue;
+            if( !isset($opr['id']) ) {
+                $operation = new Operation($opr);
+                $operation->budget_id = $budget->id;
+                $operation->save();
+            } else {
+                $operation = Operation::find($opr['id']);
+                $operation->update($opr);
+            }
+        }
+        return response()->json(['data' => $budget], 200);
     }
 
     /**
@@ -110,6 +121,7 @@ class BudgetController extends Controller
     public function destroy(Budget $budget)
     {
         $budget->delete();
+        return response()->json(['msg', 'deleted']);
     }
 
     public function export(Budget $budget)

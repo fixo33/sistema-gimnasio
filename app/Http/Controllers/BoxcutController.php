@@ -102,8 +102,7 @@ class BoxcutController extends Controller
     {
         $boxcuts = Boxcut::
             with('transactions','transactions.sucursal','transactions.expense')
-            ->orderBy('id','desc')
-            ->paginate(10)
+            ->orderBy('id','desc');
         /*->map(function ($cut, $key) {
             return [
                 'id' => $cut->id,
@@ -112,6 +111,25 @@ class BoxcutController extends Controller
                 'sucursal' => count($cut->transactions) > 0 ? $cut->transactions[0]->sucursal->name : '',
             ];
         })*/;
+
+        if ($request->fecha_inicial || $request->fecha_final) {
+            $sucursales = explode(',', $request->sucursales);
+            // dd($sucursales);
+            $boxcuts = $boxcuts
+                ->whereBetween('registration_date', [$request->fecha_inicial , $request->fecha_final]);
+            if (!empty($request->sucursales)) {
+                $boxcuts = $boxcuts
+                    ->whereHas('transactions', function($query) use ($sucursales) {
+                        $query->where(function($query) use ($sucursales) {
+                            foreach ($sucursales as $idSuc) {
+                                $query = $query->orWhere('sucursal_id', $idSuc);
+                            }
+                        });
+                    });
+            }
+        }
+
+        $boxcuts = $boxcuts->paginate(10);
 
         return $boxcuts;
     }

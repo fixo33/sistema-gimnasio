@@ -8,6 +8,7 @@ export default {
     },
     data() {
         return {
+            saving: false,
             action: "get",
             textAction: "Registrar",
             sucursal_id: "",
@@ -34,17 +35,31 @@ export default {
             itemsOpr: [],
             buttons: [
                 {
-                    name: "Ver",
+                    name: "",
                     key: "id",
                     fun: this.showOperations,
-                    icon: "fa-solid fa-eye me-1",
+                    icon: "fa-solid fa-eye",
                     class: "btn-info text-white me-1",
                 },
                 {
-                    name: "Generar excel",
+                    name: "",
+                    key: "id",
+                    fun: this.editBudget,
+                    icon: "fa-solid fa-pencil",
+                    class: "btn-primary text-white me-1",
+                },
+                {
+                    name: "",
+                    key: "id",
+                    fun: this.deleteBudget,
+                    icon: "fa-solid fa-trash",
+                    class: "btn-danger text-white me-1",
+                },
+                {
+                    name: "",
                     key: "id",
                     fun: this.downloadExcel,
-                    icon: "fa-solid fa-file-excel me-1",
+                    icon: "fa-solid fa-file-excel",
                     class: "btn-primary text-white me-1",
                 },
             ],
@@ -103,6 +118,7 @@ export default {
             this.operationsVarb.splice(id, 1);
         },
         async saveBudget() {
+            this.saving = true;
             const listOperations = [];
             [...this.operationsFij, ...this.operationsVarb].forEach((item) => {
                 listOperations.push(
@@ -119,20 +135,30 @@ export default {
             };
 
             try {
-                const response = await axios.post(
-                    "/api/budgets/register",
+                const endpoint =
+                    this.action == "create" ? "" : `/${this.item_id}`;
+                const reqType = this.action == "create" ? "post" : "put";
+                const response = await axios[reqType](
+                    `/api/budgets${endpoint}`,
                     data
                 );
+
+                await this.getBudgets();
                 // console.log({ data });
                 console.log(response.data);
+                const msg =
+                    this.action == "create" ? "registrado" : "actualizado";
                 toast.fire({
                     icon: "success",
-                    title: `Presupuesto registrado!`,
+                    title: `Presupuesto ${msg}!`,
                 });
                 this.clearData();
+                this.action = "get";
             } catch (error) {
                 console.log(error);
                 Swal.fire("Fallido!", "Se produjo un error", "error");
+            } finally {
+                this.saving = false;
             }
         },
         clearData() {
@@ -155,6 +181,56 @@ export default {
         async getBudgets() {
             const response = await axios.get(`/api/budgets`);
             this.items = response.data.data;
+        },
+        editBudget(id) {
+            const item = this.items.find((b) => b.id == id);
+            console.log("edit item", item);
+            this.item_id = item.id;
+
+            this.operationsFij = item.operations
+                .filter((f) => f.payment.type == "fijo")
+                .map((f) => ({
+                    amount: f.amount,
+                    payment_id: f.payment_id,
+                    key: `montoFijo_${f.payment_id}`,
+                    id: f.id,
+                }));
+            this.operationsVarb = item.operations
+                .filter((f) => f.payment.type == "variable")
+                .map((f) => ({
+                    amount: f.amount,
+                    payment_id: f.payment_id,
+                    id: f.id,
+                }));
+            this.sucursal_id = item.operations[0]?.sucursal_id || "";
+            this.monthVar = item.month;
+            this.action = "edit";
+        },
+        async deleteBudget(id) {
+            Swal.fire({
+                title: "Seguro que quieres eliminarlo?",
+                text: "Esta acción no se revertirá!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#3085d6",
+                cancelButtonColor: "#d33",
+                confirmButtonText: "Si, eliminalo!",
+            })
+                .then(async (result) => {
+                    if (result.value) {
+                        await axios.delete(`/api/budgets/${id}`);
+                        Swal.fire(
+                            "Deleted!",
+                            "Se eliminó correctamente.",
+                            "success"
+                        );
+                        await this.getBudgets();
+                    }
+                })
+                .catch((err) => {
+                    console.error(err);
+                    Swal.fire("Failed!", "There was something wrong", "error");
+                });
         },
         async showOperations(id) {
             const response = await axios.get(`/api/budgets/${id}`);
@@ -192,7 +268,7 @@ export default {
             </button>
         </div>
     </div>
-    <template v-if="action === 'create'">
+    <template v-if="action !== 'get'">
         <div class="mb-3">
             <h2>Registrar Presupuesto</h2>
         </div>
@@ -283,7 +359,13 @@ export default {
             </div>
         </div>
         <div class="mt-5 mb-3">
-            <button class="btn btn-primary" @click="saveBudget">Guardar</button>
+            <button class="btn btn-primary" @click="saveBudget">
+                <template v-if="saving"
+                    ><i class="spinner-border spinner-border-sm me-2"></i
+                    >Guardando...
+                </template>
+                <template v-else>Guardar</template>
+            </button>
         </div>
     </template>
     <CustomTable

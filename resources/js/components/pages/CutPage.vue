@@ -6,6 +6,7 @@ import Table from "../partials/Table.vue";
 import Pagination from "../partials/Pagination.vue";
 import { Modal } from "bootstrap";
 import Multiselect from "vue-multiselect";
+import SearchFormat from "../partials/SearchFormat.vue";
 
 export default {
     components: {
@@ -13,6 +14,7 @@ export default {
         FileUpload,
         Pagination,
         Multiselect,
+        SearchFormat,
     },
     created() {
         this.baseExpend = {
@@ -36,9 +38,14 @@ export default {
             action: "get",
             boxcuts: {},
             boxcut_id: null,
-            saving: false,
+            loading: false,
             turno: "matutino",
             fecha: new Date().toISOString().slice(0, 10),
+            fechaInicial: "",
+            fechaFinal: "",
+            sucursalSelected: null,
+            searching: false,
+            query: "",
             sucursal_id: null,
             itemsDet: [],
             listSucursal: [],
@@ -238,10 +245,17 @@ export default {
             }
         },
         async getBoxcuts(page = 1) {
-            const res = await axios.get(`/api/boxcuts?page=${page}`);
-            this.boxcuts = res.data;
+            this.loading = true;
+            const res = await axios.get(
+                `/api/boxcuts?page=${page}${this.query}`
+            );
             console.log(res);
-            this.boxcuts.data = this.boxcuts.data.map((item) =>
+            this.formatDataBoxcuts(res.data);
+            this.loading = false;
+        },
+        formatDataBoxcuts(data) {
+            this.boxcuts = data;
+            this.boxcuts.data = data.data.map((item) =>
                 Object.assign(item, {
                     shift_name: item.transactions[0]?.shift || "",
                     sucursal_name: item.transactions[0]?.sucursal?.name || "",
@@ -341,6 +355,21 @@ export default {
             const res = await axios.post(`/api/expenses`, { name: newValue });
             await this.getListEgresos();
             this.listExpend[index].description_id = res.data.data;
+        },
+        async filterItems() {
+            if (!this.sucursalSelected || this.sucursalSelected.length === 0) {
+                // toast.fire({
+                //     icon: "error",
+                //     title: "Debe seleccionar al menos una sucursal",
+                // });
+                // return;
+                this.sucursalSelected = [];
+            }
+
+            const sucursales = this.sucursalSelected.map((e) => e.id).join(",");
+            this.query = `&fecha_inicial=${this.fechaInicial}&fecha_final=${this.fechaFinal}&sucursales=${sucursales}`;
+            await this.getBoxcuts();
+            // const res = await axios.get(`/api/boxcuts?`);
         },
     },
     async mounted() {
@@ -529,9 +558,49 @@ export default {
                 Registrar
             </button>
         </div>
-        <Table :columns="cols" :buttons="buttons" :items="boxcuts.data"></Table>
-        <div class="d-flex justify-content-center">
-            <Pagination :data="boxcuts" :pagination="getBoxcuts"></Pagination>
+        <div class="d-flex justify-content-between">
+            <SearchFormat
+                style="width: 90%"
+                v-model:fecha-inicial="fechaInicial"
+                v-model:fecha-final="fechaFinal"
+                v-model:sucursal-selected="sucursalSelected"
+                :reqsuc="false"
+            />
+            <div
+                class="d-flex justify-content-center align-items-start mb-5 mt-4"
+                style=""
+            >
+                <button class="btn btn-primary" @click="filterItems">
+                    <i
+                        v-if="searching"
+                        class="spinner-border spinner-border-sm"
+                    ></i>
+                    {{ !searching ? "Buscar" : "Buscando..." }}
+                </button>
+            </div>
+        </div>
+
+        <div class="text-center" v-if="loading">
+            <div
+                class="spinner-border text-primary"
+                role="status"
+                style="width: 3rem; height: 3rem"
+            >
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+        <div v-else>
+            <Table
+                :columns="cols"
+                :buttons="buttons"
+                :items="boxcuts.data"
+            ></Table>
+            <div class="d-flex justify-content-center">
+                <Pagination
+                    :data="boxcuts"
+                    :pagination="getBoxcuts"
+                ></Pagination>
+            </div>
         </div>
         <div
             class="modal fade"

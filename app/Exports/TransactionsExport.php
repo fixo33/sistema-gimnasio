@@ -3,7 +3,6 @@
 namespace App\Exports;
 
 use App\Models\Transaction;
-use Maatwebsite\Excel\Concerns\FromCollection;
 use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
@@ -20,22 +19,32 @@ class TransactionsExport implements FromView, ShouldAutoSize, WithStyles
         $this->fechaFinal = $fechaFinal;
         $this->sucursales = $sucursales;
     }
-    // public function collection()
-    // {
-    //     return Transaction::all();
-    // }
 
     public function view(): View
     {
         $sucursales = $this->sucursales;
-        $beforeIncomes = Transaction::where('admission_date', '<', $this->fechaInicial)->whereType('ingreso')->sum('amount');
-        $beforeExpenses = Transaction::where('admission_date', '<', $this->fechaInicial)->whereType('egreso')->sum('amount');
-        $utilidadAtrasada = $beforeIncomes - $beforeExpenses;
+        $before = array(
+            'ingreso' => 0,
+            'egreso' => 0
+        );
+        foreach ($before as $key => $value) {
+            $before[$key] = Transaction::
+                where('admission_date', '<', $this->fechaInicial)
+                ->whereType($key)
+                ->where(function($query) use ($sucursales) {
+                    foreach ($sucursales as $idSuc) {
+                        $query = $query->orWhere('sucursal_id', $idSuc);
+                    }
+                })
+                ->sum('amount');
+        }
+
+        $utilidadAtrasada = $before['ingreso'] - $before['egreso'];
 
         $reports = Transaction::whereBetween('admission_date',[$this->fechaInicial , $this->fechaFinal])
         ->where(function($query) use ($sucursales) {
             foreach ($sucursales as $idSuc) {
-            $query = $query->orWhere('sucursal_id', $idSuc);
+                $query = $query->orWhere('sucursal_id', $idSuc);
             }
         })->get();
 
@@ -95,7 +104,6 @@ class TransactionsExport implements FromView, ShouldAutoSize, WithStyles
             'E' . $rowStyle1 => $formatStyles1,
             'F' . $rowStyle1 => $formatStyles1,
             'G' . $rowStyle1 => $formatStyles1,
-            // 'E' . $rowStyle2 => $formatStyles1,
             'F' . $rowStyle2 => $formatStyles1,
             'G' . $rowStyle2 => $formatStyles1,
             // utilidad actual
@@ -104,10 +112,6 @@ class TransactionsExport implements FromView, ShouldAutoSize, WithStyles
             'G' . $rowStyle3 => $formatStylesCyan,
             // utilidad neta
             'F' . $rowStyle4 => $formatStylesCyan,
-            // Styling a specific cell by coordinate.
-            // 'B2' => ['font' => ['italic' => true]],
-            // Styling an entire column.
-            // 'C'  => ['font' => ['size' => 16]],
         ];
 
         $sizeIncome = $this->rowIncome + 1;

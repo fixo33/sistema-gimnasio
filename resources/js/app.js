@@ -37,3 +37,29 @@ app.component("panel-component", App);
  */
 
 app.use(router).mount("#app");
+
+(() => {
+    const sidebar = $(".main-sidebar");
+    const header = $(".main-header");
+    const content = $(".main-content");
+
+    document.addEventListener("click", (e) => {
+        if (e.target.matches("#btnHideMenu")) {
+            const condSidebar =
+                !sidebar.style.left ||
+                sidebar.style.left == 0 ||
+                sidebar.style.left == "0px";
+            sidebar.style.left = condSidebar ? "-100%" : 0;
+            header.style.paddingLeft = condSidebar ? 0 : "240px";
+            content.style.marginLeft = condSidebar ? 0 : "240px";
+        }
+    });
+
+    window.addEventListener("resize", () => {
+        if (window.innerWidth < 900 && sidebar.style.left == 0) {
+            sidebar.style.left = "-100%";
+            header.style.paddingLeft = 0;
+            content.style.marginLeft = 0;
+        }
+    });
+})();

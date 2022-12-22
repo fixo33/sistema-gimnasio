@@ -8,7 +8,13 @@ export default {
             optionsSucursal: [],
         };
     },
-    props: ["fecha-inicial", "fecha-final", "sucursal-selected"],
+    props: {
+        "fecha-inicial": String,
+        "fecha-final": String,
+        "sucursal-selected": Array,
+        reqsuc: { type: Boolean, default: true },
+    },
+
     emits: [
         "update:fecha-inicial",
         "update:fecha-final",
@@ -88,6 +94,7 @@ export default {
                 track-by="name"
                 label="name"
                 placeholder="Elegir al menos una"
+                :show-labels="false"
                 required
             ></Multiselect>
         </div>

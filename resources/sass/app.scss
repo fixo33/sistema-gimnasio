@@ -24,22 +24,24 @@ a {
     left: 0;
     bottom: 0;
     top: 0;
-    background: #263a53;
     color: #d4d4d4;
     width: 240px;
     z-index: 10;
     overflow-y: auto;
+    transition: all 0.5s;
 }
 
 .main-header {
-    margin-left: 240px;
+    padding-left: 240px;
+    transition: all 0.5s;
 }
 
 .main-content {
     margin-left: 240px;
-    margin-top: 56px;
+    margin-top: 15px;
     padding: 30px 15px;
     padding-bottom: 72px;
     position: relative;
     flex-grow: 1;
+    transition: all 0.5s;
 }

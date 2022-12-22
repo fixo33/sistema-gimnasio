@@ -21,17 +21,20 @@
 </head>
 <body style="background-color: #f4f6f8">
     <div id="app">
-        <nav class="navbar navbar-expand-md navbar-light bg-white shadow-sm fixed-top main-header"
+        <nav class="navbar navbar-expand-md navbar-light bg-white shadow-sm main-header"
         @if(!Auth::check()) style="margin-left:0;" @endif>
             <div class="container">
                 @if(!Auth::check())
                 <a class="navbar-brand" href="{{ url('/') }}">
                     {{ config('app.name', 'Laravel') }}
                 </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="{{ __('Toggle navigation') }}">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+                {{-- <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="{{ __('Toggle navigation') }}">
+                    <span class="navbar-toggler-icon"></span> --}}
+                {{-- </button> --}}
                 @endif
+                @auth
+                <a href="javascript:void(0)" id="btnHideMenu" class="navbar-brand fa-solid fa-bars fs-4 bt-menu"></a>
+                @endauth
 
                 <div class="collapse navbar-collapse" id="navbarSupportedContent">
                     <!-- Left Side Of Navbar -->
@@ -82,11 +85,6 @@
         @endauth
 
         <main class="main-content @if(!Auth::check()) ms-0 @endif">
-            <div class="content-header">
-                <div class="container-fluid mb-4">
-                    @if(Auth::check()) <h1>@yield('title') @endif</h1>
-                </div>
-            </div>
             @yield('content')
         </main>
     </div>

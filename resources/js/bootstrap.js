@@ -56,3 +56,6 @@ window.FullDay = (() => {
     let cYear = currentDate.getFullYear();
     return cDay + "/" + cMonth + "/" + cYear;
 })();
+
+window.$ = (slt) => document.querySelector(slt);
+window.$$ = (slt) => document.querySelectorAll(slt);
