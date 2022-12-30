@@ -13,6 +13,7 @@ export default {
             textAction: "Registrar",
             sucursal_id: "",
             payment_id: "",
+            item_id: "",
             monthVar: new Date().toISOString().slice(0, 7),
             listSucursal: [],
             listTypePayments: [],
@@ -156,7 +157,11 @@ export default {
                 this.action = "get";
             } catch (error) {
                 console.log(error);
-                Swal.fire("Fallido!", "Se produjo un error", "error");
+                Swal.fire(
+                    "Fallido!",
+                    error?.response?.data?.message || "Se produjo un error",
+                    "error"
+                );
             } finally {
                 this.saving = false;
             }
@@ -195,6 +200,21 @@ export default {
                     key: `montoFijo_${f.payment_id}`,
                     id: f.id,
                 }));
+
+            if (this.operationsFij.length < this.listFijos.length) {
+                for (
+                    let i = this.operationsFij.length;
+                    i < this.listFijos.length;
+                    i++
+                ) {
+                    this.operationsFij.push({
+                        amount: "",
+                        payment_id: this.listFijos[i].id,
+                        key: `montoFijo_${this.listFijos[i].id}`,
+                    });
+                }
+            }
+
             this.operationsVarb = item.operations
                 .filter((f) => f.payment.type == "variable")
                 .map((f) => ({
@@ -250,6 +270,10 @@ export default {
             window.location = `budget/download/${id}`;
         },
         changeAction() {
+            if (this.action != "get") {
+                this.item_id = "";
+                this.clearData();
+            }
             this.action = this.action == "get" ? "create" : "get";
         },
     },
@@ -272,101 +296,107 @@ export default {
         <div class="mb-3">
             <h2>Registrar Presupuesto</h2>
         </div>
-        <div class="row g-3 mb-5">
-            <div class="col-md-4">
-                <label for="sucursal" class="form-label">Sucursal</label>
-                <select
-                    id="sucursal"
-                    v-model="sucursal_id"
-                    class="form-control"
-                >
-                    <option v-for="suc in listSucursal" :value="suc.id">
-                        {{ suc.name }}
-                    </option>
-                </select>
+        <form @submit.prevent="saveBudget">
+            <div class="row g-3 mb-5">
+                <div class="col-md-4">
+                    <label for="sucursal" class="form-label">Sucursal</label>
+                    <select
+                        id="sucursal"
+                        v-model="sucursal_id"
+                        class="form-control"
+                    >
+                        <option v-for="suc in listSucursal" :value="suc.id">
+                            {{ suc.name }}
+                        </option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="fecha" class="form-label">Mes</label>
+                    <input
+                        id="fecha"
+                        type="month"
+                        class="form-control"
+                        v-model="monthVar"
+                    />
+                </div>
             </div>
-            <div class="col-md-4">
-                <label for="fecha" class="form-label">Mes</label>
-                <input
-                    id="fecha"
-                    type="month"
-                    class="form-control"
-                    v-model="monthVar"
-                />
+            <div class="mb-3">
+                <h4>Gastos Fijos</h4>
             </div>
-        </div>
-        <div class="mb-3">
-            <h4>Gastos Fijos</h4>
-        </div>
-        <div class="row g-3 mb-5">
-            <div class="col-md-3" v-for="(fj, index) in listFijos" :key="fj">
-                <label :for="'montoFijo_' + fj.id" class="form-label">{{
-                    fj.name
-                }}</label>
-                <input
-                    :id="'montoFijo_' + fj.id"
-                    v-model="operationsFij[index].amount"
-                    type="number"
-                    class="form-control"
-                    required
-                />
+            <div class="row g-3 mb-5">
+                <div
+                    class="col-md-3"
+                    v-for="(fj, index) in listFijos"
+                    :key="fj"
+                >
+                    <label :for="'montoFijo_' + fj.id" class="form-label">{{
+                        fj.name
+                    }}</label>
+                    <input
+                        :id="'montoFijo_' + fj.id"
+                        v-model="operationsFij[index].amount"
+                        type="number"
+                        class="form-control"
+                        required
+                    />
+                </div>
             </div>
-        </div>
-        <div class="mb-3 d-flex justify-content-between">
-            <h4>Gastos Variables</h4>
-            <button class="btn btn-info text-white" @click="addVariable">
-                Agregar
-            </button>
-        </div>
-        <div
-            class="row g-3 mb-3"
-            v-for="(item, index) in operationsVarb"
-            :key="item"
-            :id="index"
-        >
-            <div class="col-md-4">
-                <label :for="'montoVarb_' + index" class="form-label"
-                    >Monto</label
-                >
-                <input
-                    :id="'montoVarb_' + index"
-                    v-model="item.amount"
-                    type="number"
-                    class="form-control"
-                />
-            </div>
-            <div class="col-md-6">
-                <label :for="'list_varb_' + index" class="form-label"
-                    >Lista de gastos variables</label
-                >
-                <select
-                    :id="'list_varb_' + index"
-                    class="form-control"
-                    v-model="item.payment_id"
-                >
-                    <option v-for="vrb in listVariables" :value="vrb.id">
-                        {{ vrb.name }}
-                    </option>
-                </select>
-            </div>
-            <div class="col-md-2 d-flex justify-content-end">
-                <button
-                    class="btn btn-danger align-self-end"
-                    @click="deleteVariable(index)"
-                >
-                    Eliminar
+            <div class="mb-3 d-flex justify-content-between">
+                <h4>Gastos Variables</h4>
+                <button class="btn btn-info text-white" @click="addVariable">
+                    Agregar
                 </button>
             </div>
-        </div>
-        <div class="mt-5 mb-3">
-            <button class="btn btn-primary" @click="saveBudget">
-                <template v-if="saving"
-                    ><i class="spinner-border spinner-border-sm me-2"></i
-                    >Guardando...
-                </template>
-                <template v-else>Guardar</template>
-            </button>
-        </div>
+            <div
+                class="row g-3 mb-3"
+                v-for="(item, index) in operationsVarb"
+                :key="item"
+                :id="index"
+            >
+                <div class="col-md-4">
+                    <label :for="'montoVarb_' + index" class="form-label"
+                        >Monto</label
+                    >
+                    <input
+                        :id="'montoVarb_' + index"
+                        v-model="item.amount"
+                        type="number"
+                        class="form-control"
+                    />
+                </div>
+                <div class="col-md-6">
+                    <label :for="'list_varb_' + index" class="form-label"
+                        >Lista de gastos variables</label
+                    >
+                    <select
+                        :id="'list_varb_' + index"
+                        class="form-control"
+                        v-model="item.payment_id"
+                    >
+                        <option v-for="vrb in listVariables" :value="vrb.id">
+                            {{ vrb.name }}
+                        </option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex justify-content-end">
+                    <button
+                        class="btn btn-danger align-self-end"
+                        @click="deleteVariable(index)"
+                    >
+                        Eliminar
+                    </button>
+                </div>
+            </div>
+            <div class="mt-5 mb-3">
+                <button class="btn btn-primary" type="submit">
+                    <template v-if="saving"
+                        ><i class="spinner-border spinner-border-sm me-2"></i
+                        >Guardando...
+                    </template>
+                    <template v-else>Guardar</template>
+                </button>
+            </div>
+        </form>
     </template>
     <CustomTable
         v-else-if="action == 'get'"

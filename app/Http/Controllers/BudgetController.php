@@ -40,6 +40,15 @@ class BudgetController extends Controller
     public function store(Request $request)
     {
         $data = $request->all();
+
+        $anyOpr = array_filter($data['operations'], function($opr) {
+            return ( isset($opr['key']) && strpos($opr['key'], 'Fijo') !== false && ($opr['amount'] == '' || $opr['amount'] === 0 || $opr['amount'] === '0'));
+        });
+
+        if( count($anyOpr) > 0 ) {
+            return response()->json(['message' => 'No se puede guardar un presupuesto con gastos fijos vacíos o en 0'], 500);
+        }
+
         // array_sum($data);
         $budget = Budget::create(['month' => $data['month'], 'total' => $data['total']]);
 
@@ -94,6 +103,15 @@ class BudgetController extends Controller
     public function update(Request $request, Budget $budget)
     {
         $data = $request->all();
+
+        $anyOpr = array_filter($data['operations'], function($opr) {
+            return ( isset($opr['key']) && strpos($opr['key'], 'Fijo') !== false && ($opr['amount'] == '' || $opr['amount'] === 0 || $opr['amount'] === '0'));
+        });
+
+        if( count($anyOpr) > 0 ) {
+            return response()->json(['message' => 'No se puede guardar un presupuesto con gastos fijos vacíos o en 0'], 500);
+        }
+
         // array_sum($data);
         $budget->update($data);
         // $budget = Budget::create(['month' => $data['month'], 'total' => $data['total']]);

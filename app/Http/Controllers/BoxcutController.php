@@ -51,9 +51,15 @@ class BoxcutController extends Controller
 
             foreach ($request->transactions as $tr) {
                 $tr['file'] = null;
-                if( !isset($tr['id']) ) continue;
-                $transaction = Transaction::find($tr['id']);
-                $transaction->update($tr);
+                if( !isset($tr['id']) ) {
+                    $transaction = new Transaction($tr);
+                    $transaction->user_id = auth()->user()->id;
+                    $transaction->boxcut_id = $boxcut->id;
+                    $transaction->save();
+                } else {
+                    $transaction = Transaction::find($tr['id']);
+                    $transaction->update($tr);
+                }
 
                 if ($tr['type'] == 'egreso') {
                     $reTrs[] = $transaction;
