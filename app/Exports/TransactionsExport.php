@@ -33,7 +33,7 @@ class TransactionsExport implements FromView, ShouldAutoSize, WithStyles
                 ->whereType($key)
                 ->where(function($query) use ($sucursales) {
                     foreach ($sucursales as $idSuc) {
-                        $query = $query->orWhere('sucursal_id', $idSuc);
+                        $query = $query->orWhere('sucursal_name', $idSuc);
                     }
                 })
                 ->sum('amount');
@@ -44,7 +44,7 @@ class TransactionsExport implements FromView, ShouldAutoSize, WithStyles
         $reports = Transaction::whereBetween('admission_date',[$this->fechaInicial , $this->fechaFinal])
         ->where(function($query) use ($sucursales) {
             foreach ($sucursales as $idSuc) {
-                $query = $query->orWhere('sucursal_id', $idSuc);
+                $query = $query->orWhere('sucursal_name', $idSuc);
             }
         })->get();
 

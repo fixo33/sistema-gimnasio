@@ -18,13 +18,13 @@
     <tbody>
     @foreach($reportsIncome as $report)
         <tr>
-            <td>{{ $report->sucursal->name }}</td>
+            <td>{{ $report->sucursal_name }}</td>
             <td>{{ $report->admission_date }}</td>
             <td>{{ Str::ucfirst($report->shift) }}</td>
             <td>{{ Str::ucfirst($report->type) }}</td>
-            <td>{{ Str::upper($report->income_description) }}</td>
+            <td>{{ Str::upper($report->transaction_description) }}</td>
             <td>{{ $report->general_description }}</td>
-            <td>{{ $report->user->name }}</td>
+            <td>{{ $report->username }}</td>
             <td>{{ $report->amount }}</td>
             @php $totalIngresos += $report->amount; @endphp
         </tr>
@@ -48,13 +48,13 @@
     </tr>
     @foreach($reportsExpense as $report)
         <tr>
-            <td>{{ $report->sucursal->name }}</td>
+            <td>{{ $report->sucursal_name }}</td>
             <td>{{ $report->admission_date }}</td>
             <td>{{ Str::ucfirst($report->shift) }}</td>
             <td>{{ Str::ucfirst($report->type) }}</td>
-            <td>{{ $report->expense->name }}</td>
+            <td>{{ $report->transaction_description }}</td>
             <td>{{ $report->general_description }}</td>
-            <td>{{ $report->user->name }}</td>
+            <td>{{ $report->username }}</td>
             <td>{{ $report->amount }}</td>
             @php $totalEgresos += $report->amount; @endphp
         </tr>

@@ -9,5 +9,5 @@ class PaymentRecord extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['day', 'amount', 'sucursal_id', 'payment_list_id'];
+    protected $fillable = ['day', 'amount', 'sucursal_id', 'payment_list_id', 'payment_type', 'payment_name', 'sucursal_name'];
 }

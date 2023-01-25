@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Payment;
 use App\Models\PaymentRecord;
+use App\Models\Sucursal;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -15,9 +17,7 @@ class PaymentRecordController extends Controller
      */
     public function index(Request $request)
     {
-        $paymentRecords = PaymentRecord::join('payments','payment_records.payment_list_id','=','payments.id')
-                                       ->join('sucursal','payment_records.sucursal_id','=','sucursal.id')
-                                       ->select('payment_records.*', 'sucursal.name as sucursal', 'payments.name as payment');
+        $paymentRecords = PaymentRecord::select('payment_records.*');
         if ($request->notice) {
             // day == diaActual || (day > ultimoDiaMes && diaActual == ultimoDiaMes)
             $currentDay = Carbon::now()->setTimezone(config('app.timezone'))->format('d');
@@ -43,6 +43,11 @@ class PaymentRecordController extends Controller
      */
     public function store(Request $request)
     {
+        $request->merge([
+            'payment_type' => Payment::findOrFail($request->payment_list_id)->type,
+            'payment_name' => Payment::findOrFail($request->payment_list_id)->name,
+            'sucursal_name' => Sucursal::findOrFail($request->sucursal_id)->name,
+        ]);
         $paymentRecord = new PaymentRecord($request->all());
         $paymentRecord->save();
 
@@ -80,6 +85,11 @@ class PaymentRecordController extends Controller
      */
     public function update(Request $request, PaymentRecord $paymentRecord)
     {
+        $request->merge([
+            'payment_type' => Payment::findOrFail($request->payment_list_id)->type,
+            'payment_name' => Payment::findOrFail($request->payment_list_id)->name,
+            'sucursal_name' => Sucursal::findOrFail($request->sucursal_id)->name,
+        ]);
         $paymentRecord->update($request->all());
         return response()->json(['data' => $paymentRecord]);
     }

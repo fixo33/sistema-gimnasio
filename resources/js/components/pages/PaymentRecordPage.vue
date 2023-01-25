@@ -26,10 +26,10 @@ export default {
             sucursales: [],
             cols: [
                 { title: "#", key: "id" },
-                { title: "Pago Fijo", key: "payment" },
+                { title: "Pago Fijo", key: "payment_name" },
                 { title: "Monto", key: "amount" },
                 { title: "Día del mes", key: "day" },
-                { title: "Sucursal", key: "sucursal" },
+                { title: "Sucursal", key: "sucursal_name" },
             ],
             formCols: [
                 {

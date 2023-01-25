@@ -193,7 +193,7 @@ export default {
             this.item_id = item.id;
 
             this.operationsFij = item.operations
-                .filter((f) => f.payment.type == "fijo")
+                .filter((f) => f.payment_type == "fijo")
                 .map((f) => ({
                     amount: f.amount,
                     payment_id: f.payment_id,
@@ -216,12 +216,20 @@ export default {
             }
 
             this.operationsVarb = item.operations
-                .filter((f) => f.payment.type == "variable")
+                .filter((f) => f.payment_type == "variable")
                 .map((f) => ({
                     amount: f.amount,
                     payment_id: f.payment_id,
                     id: f.id,
                 }));
+            /* if (
+                (this.listSucursal.length > 0 &&
+                !this.listSucursal.find(
+                    (s) => s.id == item.operations[0]?.sucursal_id
+                    ) && item.operations[0]?.sucursal_name
+                ) || item.operations[0]?.sucursal_id == null
+            ) {
+            } */
             this.sucursal_id = item.operations[0]?.sucursal_id || "";
             this.monthVar = item.month;
             this.action = "edit";

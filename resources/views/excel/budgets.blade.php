@@ -13,9 +13,9 @@
     <tbody>
     @foreach($operations as $operation)
         <tr>
-            <td>{{ $operation->sucursal->name }}</td>
-            <td>{{ Str::ucfirst($operation->payment->type) }}</td>
-            <td>{{ Str::ucfirst($operation->payment->name) }}</td>
+            <td>{{ $operation->sucursal_name }}</td>
+            <td>{{ Str::ucfirst($operation->payment_type) }}</td>
+            <td>{{ Str::ucfirst($operation->payment_name) }}</td>
             <td>{{ $operation->amount }}</td>
         </tr>
         @php $total += $operation->amount; @endphp

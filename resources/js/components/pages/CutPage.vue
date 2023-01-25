@@ -258,7 +258,7 @@ export default {
             this.boxcuts.data = data.data.map((item) =>
                 Object.assign(item, {
                     shift_name: item.transactions[0]?.shift || "",
-                    sucursal_name: item.transactions[0]?.sucursal?.name || "",
+                    sucursal_name: item.transactions[0]?.sucursal_name || "",
                 })
             );
         },
@@ -328,13 +328,24 @@ export default {
 
             this.listExpend = item.transactions
                 .filter((i) => i.type == "egreso")
-                .map(({ id, amount, expense, file, general_description }) => ({
-                    id,
-                    amount,
-                    description_id: expense,
-                    general_description,
-                    file,
-                }));
+                .map(
+                    ({
+                        id,
+                        amount,
+                        expense,
+                        file,
+                        general_description,
+                        transaction_description,
+                    }) => ({
+                        id,
+                        amount,
+                        description_id: expense || {
+                            name: transaction_description,
+                        },
+                        general_description,
+                        file,
+                    })
+                );
             this.action = "edit";
         },
         viewBoxcut(item) {
@@ -342,8 +353,10 @@ export default {
                 amount: tr.amount,
                 description:
                     tr.type == "egreso"
-                        ? tr?.expense?.name || ""
-                        : tr?.income_description || "",
+                        ? tr?.expense?.name || tr?.transaction_description || ""
+                        : tr?.income_description ||
+                          tr?.transaction_description ||
+                          "",
             }));
             const myModal = new Modal(document.getElementById("detailModal"), {
                 keyboard: false,
@@ -371,6 +384,12 @@ export default {
             await this.getBoxcuts();
             // const res = await axios.get(`/api/boxcuts?`);
         },
+        setMultiselect(item) {
+            console.log("ref", this.$refs);
+            console.log("msl", this.$refs.multiselect);
+            console.log("item", item);
+            // this.$refs.multiselect.
+        },
     },
     async mounted() {
         await this.getBoxcuts();
@@ -379,10 +398,18 @@ export default {
         this.init();
         await this.notice();
     },
+    watch: {
+        action(val) {
+            if (val != "get") {
+                console.log("editor", this.$refs.editor);
+                // this.$refs.multiselect.open();
+            }
+        },
+    },
 };
 </script>
 <template>
-    <section v-if="action != 'get'">
+    <section v-if="action != 'get'" ref="editor">
         <div class="mb-5">
             <button class="btn btn-primary" @click="action = 'get'">
                 Regresar
@@ -515,8 +542,9 @@ export default {
                     track-by="name"
                     label="name"
                     placeholder="Elegir al menos una"
-                    ref="msl"
+                    ref="multiselect"
                     required
+                    @vnodeMounted="setMultiselect(item)"
                 ></Multiselect>
             </div>
             <div class="col-md-4">

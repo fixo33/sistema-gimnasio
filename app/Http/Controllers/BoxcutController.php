@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Boxcut;
+use App\Models\Expense;
+use App\Models\Sucursal;
 use App\Models\Transaction;
 use Exception;
 use Illuminate\Http\Request;
@@ -21,6 +23,11 @@ class BoxcutController extends Controller
             foreach ($request->transactions as $tr) {
                 $tr['file'] = null;
                 if( $tr['amount'] == '' || $tr['amount'] === 0 || $tr['amount'] === '0') continue;
+                // transaction_description,username,sucursal_name
+                $tr['transaction_description'] = $tr['type'] == 'ingreso' ? $tr['income_description'] : Expense::findOrfail($tr['expense_id'])->name;
+                $tr['username'] = auth()->user()->name;
+                $tr['sucursal_name'] = Sucursal::findOrfail($tr['sucursal_id'])->name;
+
                 $transaction = new Transaction($tr);
                 $transaction->user_id = auth()->user()->id;
                 $transaction->boxcut_id = $boxcut->id;
@@ -51,7 +58,11 @@ class BoxcutController extends Controller
 
             foreach ($request->transactions as $tr) {
                 $tr['file'] = null;
+                $tr['transaction_description'] = $tr['type'] == 'ingreso' ? $tr['income_description'] : Expense::findOrfail($tr['expense_id'])->name;
+                $tr['sucursal_name'] = Sucursal::findOrfail($tr['sucursal_id'])->name;
+
                 if( !isset($tr['id']) ) {
+                    $tr['username'] = auth()->user()->name;
                     $transaction = new Transaction($tr);
                     $transaction->user_id = auth()->user()->id;
                     $transaction->boxcut_id = $boxcut->id;
@@ -119,7 +130,11 @@ class BoxcutController extends Controller
         })*/;
 
         if ($request->fecha_inicial || $request->fecha_final) {
-            $sucursales = explode(',', $request->sucursales);
+            $sucursales_id = explode(',', $request->sucursales);
+            $sucursales = collect([]);
+            foreach ($sucursales_id as $id) {
+                $sucursales->push(Sucursal::find($id)->name);
+            }
             // dd($sucursales);
             $boxcuts = $boxcuts
                 ->whereBetween('registration_date', [$request->fecha_inicial , $request->fecha_final]);
@@ -128,7 +143,7 @@ class BoxcutController extends Controller
                     ->whereHas('transactions', function($query) use ($sucursales) {
                         $query->where(function($query) use ($sucursales) {
                             foreach ($sucursales as $idSuc) {
-                                $query = $query->orWhere('sucursal_id', $idSuc);
+                                $query = $query->orWhere('sucursal_name', $idSuc);
                             }
                         });
                     });

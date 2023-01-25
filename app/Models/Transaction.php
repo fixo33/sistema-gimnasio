@@ -11,7 +11,8 @@ class Transaction extends Model
 
     protected $table = 'transactions';
     protected $fillable = [
-        'admission_date','shift','type','general_description','income_description','expense_id','user_id','sucursal_id','boxcut_id','amount','file'
+        'admission_date','shift','type','general_description','income_description','expense_id','user_id','sucursal_id','boxcut_id','amount','file',
+        'transaction_description','username','sucursal_name'
     ];
 
     public function expense()

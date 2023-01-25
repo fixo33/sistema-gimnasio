@@ -10,7 +10,7 @@ class Operation extends Model
     use HasFactory;
 
     protected $table = 'operations';
-    protected $fillable = ['sucursal_id', 'payment_id', 'budget_id', 'amount'];
+    protected $fillable = ['sucursal_id', 'payment_id', 'budget_id', 'amount', 'sucursal_name', 'payment_type', 'payment_name'];
 
     public function payment()
     {

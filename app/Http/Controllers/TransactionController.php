@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Exports\TransactionsExport;
+use App\Models\Sucursal;
 use App\Models\Transaction;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
@@ -14,11 +15,15 @@ class TransactionController extends Controller
     {
         $data = $request->all();
         $sucursal_ids = explode(',', $data['sucursales']);
+        $sucursales = collect([]);
+        foreach ($sucursal_ids as $id) {
+            $sucursales->push(Sucursal::find($id)->name);
+        }
         return Excel::download(
             new TransactionsExport(
                 $data['fecha_inicial'],
                 $data['fecha_final'],
-                $sucursal_ids
+                $sucursales
             ), 'reporte-'.$data['fecha_inicial'].'-a-'.$data['fecha_final'].'.xlsx');
     }
 
@@ -29,12 +34,16 @@ class TransactionController extends Controller
             ->select('transactions.*', 'expenses.name as expense');
 
         if ($request->fecha_inicial || $request->fecha_final) {
-            $sucursales = explode(',', $request->sucursales);
+            $sucursales_id = explode(',', $request->sucursales);
+            $sucursales = collect([]);
+            foreach ($sucursales_id as $id) {
+                $sucursales->push(Sucursal::find($id)->name);
+            }
             $transactions = $transactions
             ->whereBetween('admission_date',[$request->fecha_inicial , $request->fecha_final])
             ->where(function($query) use ($sucursales) {
                 foreach ($sucursales as $idSuc) {
-                    $query = $query->orWhere('sucursal_id', $idSuc);
+                    $query = $query->orWhere('sucursal_name', $idSuc);
                 }
             });
         } else {

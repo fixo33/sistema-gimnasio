@@ -6,6 +6,8 @@ use App\Models\Budget;
 use App\Models\Operation;
 use Illuminate\Http\Request;
 use App\Exports\OperationsExport;
+use App\Models\Payment;
+use App\Models\Sucursal;
 use Maatwebsite\Excel\Facades\Excel;
 
 class BudgetController extends Controller
@@ -19,16 +21,6 @@ class BudgetController extends Controller
     {
         $budgets = Budget::with('operations', 'operations.sucursal', 'operations.payment')->orderBy('id', 'desc')->get();
         return response()->json(['data' => $budgets]);
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
     }
 
     /**
@@ -54,6 +46,10 @@ class BudgetController extends Controller
 
         foreach ($data['operations'] as $opr) {
             if( $opr['amount'] == '' || $opr['amount'] === 0 || $opr['amount'] === '0') continue;
+            $opr['sucursal_name'] = Sucursal::find($opr['sucursal_id'])->name;
+            $opr['payment_name'] = Payment::find($opr['payment_id'])->name;
+            $opr['payment_type'] = Payment::find($opr['payment_id'])->type;
+
             $operation = new Operation($opr);
             $operation->budget_id = $budget->id;
             $operation->save();
@@ -74,23 +70,12 @@ class BudgetController extends Controller
             $operations[] = array(
                 'id' => $opr->id,
                 'amount' => $opr->amount,
-                'description' => $opr->payment->name,
-                'type' => $opr->payment->type,
-                'sucursal' => $opr->sucursal->name
+                'description' => $opr->payment_name,
+                'type' => $opr->payment_type,
+                'sucursal' => $opr->sucursal_name
             );
         }
         return response()->json(['data' => $operations]);
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Budget  $budget
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Budget $budget)
-    {
-        //
     }
 
     /**
@@ -118,6 +103,10 @@ class BudgetController extends Controller
 
         foreach ($data['operations'] as $opr) {
             if( $opr['amount'] == '' || $opr['amount'] === 0 || $opr['amount'] === '0') continue;
+            $opr['sucursal_name'] = Sucursal::find($opr['sucursal_id'])->name;
+            $opr['payment_name'] = Payment::find($opr['payment_id'])->name;
+            $opr['payment_type'] = Payment::find($opr['payment_id'])->type;
+
             if( !isset($opr['id']) ) {
                 $operation = new Operation($opr);
                 $operation->budget_id = $budget->id;
