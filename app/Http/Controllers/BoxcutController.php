@@ -16,6 +16,14 @@ class BoxcutController extends Controller
     {
         //return response()->json(['request' => $request->all()], 200);
         try {
+            $trsIngreso = array_filter($request->transactions, function($tr) {
+                return $tr['type'] == 'ingreso' && $tr['amount'] != 0 && $tr['amount'] != '0' && $tr['amount'] != '';
+            });
+
+            // check if trsIngreso < 2
+            if (count($trsIngreso) < 2) {
+                return response()->json(['message' => 'Debe registrar al menos 2 ingresos'], 400);
+            }
 
             $boxcut = Boxcut::create(['registration_date' => $request->registration_date]);
             $reTrs = [];

@@ -204,7 +204,11 @@ export default {
                 }
             } catch (error) {
                 console.log(error);
-                Swal.fire("Fallido!", "Se produjo un error", "error");
+                Swal.fire(
+                    "Fallido!",
+                    error?.response?.data?.message || "Se produjo un error",
+                    "error"
+                );
             }
             console.log("fue cancelado");
             this.saving = false;
@@ -415,170 +419,179 @@ export default {
                 Regresar
             </button>
         </div>
-        <div class="row g-3 mb-5">
-            <div class="col-md-4">
-                <label for="sucursal" class="form-label">Sucursal</label>
-                <select
-                    id="sucursal"
-                    v-model="sucursal_id"
-                    class="form-control"
-                >
-                    <option v-for="suc in listSucursal" :value="suc.id">
-                        {{ suc.name }}
-                    </option>
-                </select>
+        <form @submit.prevent="saveCut">
+            <div class="row g-3 mb-5">
+                <div class="col-md-4">
+                    <label for="sucursal" class="form-label">Sucursal</label>
+                    <select
+                        id="sucursal"
+                        v-model="sucursal_id"
+                        class="form-control"
+                    >
+                        <option v-for="suc in listSucursal" :value="suc.id">
+                            {{ suc.name }}
+                        </option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="fecha" class="form-label">Fecha</label>
+                    <input
+                        id="fecha"
+                        v-model="fecha"
+                        type="date"
+                        class="form-control"
+                    />
+                </div>
+                <div class="col-md-4">
+                    <label for="turno" class="form-label">Turno</label>
+                    <select id="turno" v-model="turno" class="form-control">
+                        <option value="matutino">Matutino</option>
+                        <option value="vespertino">Vespertino</option>
+                    </select>
+                </div>
             </div>
-            <div class="col-md-4">
-                <label for="fecha" class="form-label">Fecha</label>
-                <input
-                    id="fecha"
-                    v-model="fecha"
-                    type="date"
-                    class="form-control"
-                />
-            </div>
-            <div class="col-md-4">
-                <label for="turno" class="form-label">Turno</label>
-                <select id="turno" v-model="turno" class="form-control">
-                    <option value="matutino">Matutino</option>
-                    <option value="vespertino">Vespertino</option>
-                </select>
-            </div>
-        </div>
 
-        <div class="mb-3">
-            <h4>Ingresos</h4>
-        </div>
-        <div class="row g-3 mb-5">
-            <div class="col-md-6">
-                <label for="amount_subscription" class="form-label"
-                    >Venta de suscripciones</label
-                >
-                <input
-                    id="amount_subscription"
-                    v-model="listIncome[0].amount"
-                    type="number"
-                    class="form-control"
-                />
+            <div class="mb-3">
+                <h4>Ingresos</h4>
             </div>
-            <div class="col-md-6">
-                <label for="amount_product" class="form-label"
-                    >Venta de productos</label
-                >
-                <input
-                    id="amount_product"
-                    v-model="listIncome[1].amount"
-                    type="number"
-                    class="form-control"
-                />
+            <div class="row g-3 mb-5">
+                <div class="col-md-6">
+                    <label for="amount_subscription" class="form-label"
+                        >Venta de suscripciones</label
+                    >
+                    <input
+                        id="amount_subscription"
+                        v-model="listIncome[0].amount"
+                        type="number"
+                        class="form-control"
+                        required
+                    />
+                </div>
+                <div class="col-md-6">
+                    <label for="amount_product" class="form-label"
+                        >Venta de productos</label
+                    >
+                    <input
+                        id="amount_product"
+                        v-model="listIncome[1].amount"
+                        type="number"
+                        class="form-control"
+                        required
+                    />
+                </div>
+                <div class="col-md-6">
+                    <label for="description_subscription" class="form-label"
+                        >Descripción v/s</label
+                    >
+                    <input
+                        v-model="listIncome[0].general_description"
+                        id="description_subscription"
+                        type="text"
+                        class="form-control"
+                    />
+                </div>
+                <div class="col-md-6">
+                    <label for="description_product" class="form-label"
+                        >Descripción v/p</label
+                    >
+                    <input
+                        v-model="listIncome[1].general_description"
+                        id="description_product"
+                        type="text"
+                        class="form-control"
+                    />
+                </div>
             </div>
-            <div class="col-md-6">
-                <label for="description_subscription" class="form-label"
-                    >Descripción v/s</label
-                >
-                <input
-                    v-model="listIncome[0].general_description"
-                    id="description_subscription"
-                    type="text"
-                    class="form-control"
-                />
-            </div>
-            <div class="col-md-6">
-                <label for="description_product" class="form-label"
-                    >Descripción v/p</label
-                >
-                <input
-                    v-model="listIncome[1].general_description"
-                    id="description_product"
-                    type="text"
-                    class="form-control"
-                />
-            </div>
-        </div>
 
-        <div class="mb-3 d-flex justify-content-between">
-            <h4>Egresos</h4>
-            <button class="btn btn-info text-white" @click="addExpend">
-                Agregar
-            </button>
-        </div>
-        <div
-            class="row g-3 mb-3"
-            v-for="(item, index) in listExpend"
-            :key="item"
-            :id="index"
-        >
-            <div class="col-md-2">
-                <label :for="'amount_egreso_' + index" class="form-label"
-                    >Monto</label
-                >
-                <input
-                    :id="'amount_egreso_' + index"
-                    v-model="item.amount"
-                    type="number"
-                    class="form-control"
-                />
-            </div>
-            <div class="col-md-4">
-                <label :for="'list_egresos_' + index" class="form-label"
-                    >Lista de egresos</label
-                >
-                <select
-                    v-if="false"
-                    :id="'list_egresos_' + index"
-                    class="form-control"
-                    v-model="item.description_id"
-                >
-                    <option v-for="eg in listEgresosDescription" :value="eg.id">
-                        {{ eg.name }}
-                    </option>
-                </select>
-                <Multiselect
-                    v-model="item.description_id"
-                    :options="listEgresosDescription"
-                    :multiple="false"
-                    :taggable="true"
-                    @tag="addTagExpend($event, index)"
-                    track-by="name"
-                    label="name"
-                    placeholder="Elegir al menos una"
-                    ref="multiselect"
-                    required
-                    @vnodeMounted="setMultiselect(item)"
-                ></Multiselect>
-            </div>
-            <div class="col-md-4">
-                <label :for="'description_egreso_' + index" class="form-label"
-                    >Descripción</label
-                >
-                <input
-                    :id="'description_egreso_' + index"
-                    type="text"
-                    class="form-control"
-                    v-model="item.general_description"
-                />
-            </div>
-            <div class="col-md-1 d-flex justify-content-center">
-                <FileUpload v-model="item.file" class="align-self-end" />
-            </div>
-            <div class="col-md-1 d-flex justify-content-end">
-                <button
-                    class="btn btn-danger align-self-end"
-                    @click="deleteExpend(index)"
-                >
-                    Eliminar
+            <div class="mb-3 d-flex justify-content-between">
+                <h4>Egresos</h4>
+                <button class="btn btn-info text-white" @click="addExpend">
+                    Agregar
                 </button>
             </div>
-        </div>
-        <div class="mt-5 mb-3">
-            <button class="btn btn-primary" @click="saveCut">
-                <template v-if="saving"
-                    ><i class="spinner-border spinner-border-sm me-2"></i
-                    >Guardando...
-                </template>
-                <template v-else>Guardar</template>
-            </button>
-        </div>
+            <div
+                class="row g-3 mb-3"
+                v-for="(item, index) in listExpend"
+                :key="item"
+                :id="index"
+            >
+                <div class="col-md-2">
+                    <label :for="'amount_egreso_' + index" class="form-label"
+                        >Monto</label
+                    >
+                    <input
+                        :id="'amount_egreso_' + index"
+                        v-model="item.amount"
+                        type="number"
+                        class="form-control"
+                    />
+                </div>
+                <div class="col-md-4">
+                    <label :for="'list_egresos_' + index" class="form-label"
+                        >Lista de egresos</label
+                    >
+                    <select
+                        v-if="false"
+                        :id="'list_egresos_' + index"
+                        class="form-control"
+                        v-model="item.description_id"
+                    >
+                        <option
+                            v-for="eg in listEgresosDescription"
+                            :value="eg.id"
+                        >
+                            {{ eg.name }}
+                        </option>
+                    </select>
+                    <Multiselect
+                        v-model="item.description_id"
+                        :options="listEgresosDescription"
+                        :multiple="false"
+                        :taggable="true"
+                        @tag="addTagExpend($event, index)"
+                        track-by="name"
+                        label="name"
+                        placeholder="Elegir al menos una"
+                        ref="multiselect"
+                        required
+                        @vnodeMounted="setMultiselect(item)"
+                    ></Multiselect>
+                </div>
+                <div class="col-md-4">
+                    <label
+                        :for="'description_egreso_' + index"
+                        class="form-label"
+                        >Descripción</label
+                    >
+                    <input
+                        :id="'description_egreso_' + index"
+                        type="text"
+                        class="form-control"
+                        v-model="item.general_description"
+                    />
+                </div>
+                <div class="col-md-1 d-flex justify-content-center">
+                    <FileUpload v-model="item.file" class="align-self-end" />
+                </div>
+                <div class="col-md-1 d-flex justify-content-end">
+                    <button
+                        class="btn btn-danger align-self-end"
+                        @click="deleteExpend(index)"
+                    >
+                        Eliminar
+                    </button>
+                </div>
+            </div>
+            <div class="mt-5 mb-3">
+                <button class="btn btn-primary" type="submit">
+                    <template v-if="saving"
+                        ><i class="spinner-border spinner-border-sm me-2"></i
+                        >Guardando...
+                    </template>
+                    <template v-else>Guardar</template>
+                </button>
+            </div>
+        </form>
     </section>
     <section v-else>
         <div class="mb-5">
