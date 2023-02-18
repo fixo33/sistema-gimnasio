@@ -30,11 +30,12 @@ class TransactionController extends Controller
     public function index(Request $request)
     {
         $transactions = Transaction::whereType('egreso')
-            ->join('expenses','transactions.expense_id','=','expenses.id')
-            ->select('transactions.*', 'expenses.name as expense');
+        ->select('transactions.*');
 
         if ($request->fecha_inicial || $request->fecha_final) {
             $sucursales_id = explode(',', $request->sucursales);
+            $expenses = $request->egresos != '' ? explode(',', $request->egresos) : [];
+
             $sucursales = collect([]);
             foreach ($sucursales_id as $id) {
                 $sucursales->push(Sucursal::find($id)->name);
@@ -44,6 +45,13 @@ class TransactionController extends Controller
             ->where(function($query) use ($sucursales) {
                 foreach ($sucursales as $idSuc) {
                     $query = $query->orWhere('sucursal_name', $idSuc);
+                }
+            })
+            ->where(function($query) use ($expenses) {
+                if (count($expenses) > 0) {
+                    foreach ($expenses as $expense) {
+                        $query = $query->orWhere('transaction_description', $expense);
+                    }
                 }
             });
         } else {

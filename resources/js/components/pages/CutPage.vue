@@ -94,7 +94,8 @@ export default {
                 base.description_id = this.listEgresosDescription[0];
             this.listExpend.push(base);
         },
-        addExpend() {
+        addExpend(e) {
+            e.preventDefault();
             // console.log(this.listExpend.length);
             const base = Object.assign({}, this.baseExpend);
             if (this.listEgresosDescription.length > 0)
@@ -232,7 +233,7 @@ export default {
                 let list = `<h4>${FullDay}</h4>`;
                 list += "<ul class='list-group'>";
                 records.forEach((r) => {
-                    list += `<li class='list-group-item list-group-item-warning d-flex justify-content-between'><span><strong>${r.payment}</strong> - ${r.sucursal}</span>  <span>$${r.amount}</span></li>`;
+                    list += `<li class='list-group-item list-group-item-warning d-flex justify-content-between'><span><strong>${r.payment_name}</strong> - ${r.sucursal_name}</span>  <span>$${r.amount}</span></li>`;
                 });
                 list += "</ul>";
                 await Swal.fire({

@@ -66,8 +66,11 @@ class BoxcutController extends Controller
 
             foreach ($request->transactions as $tr) {
                 $tr['file'] = null;
-                $tr['transaction_description'] = $tr['type'] == 'ingreso' ? $tr['income_description'] : Expense::findOrfail($tr['expense_id'])->name;
-                $tr['sucursal_name'] = Sucursal::findOrfail($tr['sucursal_id'])->name;
+                $tr['sucursal_name'] = $tr['sucursal_id'] != null ? Sucursal::find($tr['sucursal_id'])->name : '';
+                if (!isset($tr['transaction_description'])) {
+                    $tr['transaction_description'] = $tr['type'] == 'ingreso' ? $tr['income_description'] : (isset($tr['expense_id']) && $tr['expense_id'] != null ? Expense::find($tr['expense_id'])->name : '');
+                    // $tr['transaction_description'] = $tr['income_description'];
+                }
 
                 if( !isset($tr['id']) ) {
                     $tr['username'] = auth()->user()->name;
@@ -77,6 +80,8 @@ class BoxcutController extends Controller
                     $transaction->save();
                 } else {
                     $transaction = Transaction::find($tr['id']);
+                    if (empty($tr['transaction_description'])) $tr['transaction_description'] = $transaction->transaction_description;
+                    if (empty($tr['sucursal_name'])) $tr['sucursal_name'] = $transaction->sucursal_name;
                     $transaction->update($tr);
                 }
 
@@ -168,6 +173,7 @@ class BoxcutController extends Controller
         foreach ($boxcut->transactions as $tr) {
             if ($tr->file) Storage::disk('public')->delete('files/' . $tr->file);
         }
+        $boxcut->transactions()->delete();
         $boxcut->delete();
 
         return response()->json(['msg', 'deleted']);

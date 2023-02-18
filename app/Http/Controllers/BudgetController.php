@@ -34,7 +34,7 @@ class BudgetController extends Controller
         $data = $request->all();
 
         $anyOpr = array_filter($data['operations'], function($opr) {
-            return ( isset($opr['key']) && strpos($opr['key'], 'Fijo') !== false && ($opr['amount'] == '' || $opr['amount'] === 0 || $opr['amount'] === '0'));
+            return ( isset($opr['type']) && $opr['type'] == 'fijo' && ($opr['amount'] == '' || $opr['amount'] === 0 || $opr['amount'] === '0'));
         });
 
         if( count($anyOpr) > 0 ) {
@@ -46,9 +46,9 @@ class BudgetController extends Controller
 
         foreach ($data['operations'] as $opr) {
             if( $opr['amount'] == '' || $opr['amount'] === 0 || $opr['amount'] === '0') continue;
-            $opr['sucursal_name'] = Sucursal::find($opr['sucursal_id'])->name;
-            $opr['payment_name'] = Payment::find($opr['payment_id'])->name;
-            $opr['payment_type'] = Payment::find($opr['payment_id'])->type;
+            // $opr['sucursal_name'] = Sucursal::find($opr['sucursal_id'])->name;
+            // $opr['payment_name'] = Payment::find($opr['payment_id'])->name;
+            // $opr['payment_type'] = Payment::find($opr['payment_id'])->type;
 
             $operation = new Operation($opr);
             $operation->budget_id = $budget->id;
@@ -103,9 +103,9 @@ class BudgetController extends Controller
 
         foreach ($data['operations'] as $opr) {
             if( $opr['amount'] == '' || $opr['amount'] === 0 || $opr['amount'] === '0') continue;
-            $opr['sucursal_name'] = Sucursal::find($opr['sucursal_id'])->name;
-            $opr['payment_name'] = Payment::find($opr['payment_id'])->name;
-            $opr['payment_type'] = Payment::find($opr['payment_id'])->type;
+            // $opr['sucursal_name'] = Sucursal::find($opr['sucursal_id'])->name;
+            // $opr['payment_name'] = Payment::find($opr['payment_id'])->name;
+            // $opr['payment_type'] = Payment::find($opr['payment_id'])->type;
 
             if( !isset($opr['id']) ) {
                 $operation = new Operation($opr);
@@ -127,6 +127,10 @@ class BudgetController extends Controller
      */
     public function destroy(Budget $budget)
     {
+        // Delete operations
+        foreach ($budget->operations as $opr) {
+            $opr->delete();
+        }
         $budget->delete();
         return response()->json(['msg', 'deleted']);
     }

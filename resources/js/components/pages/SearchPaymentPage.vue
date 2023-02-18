@@ -1,5 +1,5 @@
 <script setup>
-import SearchFormat from "../partials/SearchFormat.vue";
+import SearchPaymentFormat from "../partials/SearchPaymentFormat.vue";
 import Table from "../partials/Table.vue";
 import { ref, onMounted } from "vue";
 import axios from "axios";
@@ -7,6 +7,7 @@ import axios from "axios";
 const fechaInicial = ref("");
 const fechaFinal = ref("");
 const sucursalSelected = ref(null);
+const egresoSelected = ref(null);
 const idTr = ref(null);
 const fileInput = ref(null);
 const loading = ref(false);
@@ -14,7 +15,7 @@ const loading = ref(false);
 const cols = [
     { title: "#", key: "id" },
     { title: "Fecha", key: "admission_date" },
-    { title: "Egreso", key: "expense" },
+    { title: "Egreso", key: "transaction_description" },
     { title: "Concepto", key: "general_description" },
     { title: "Monto", key: "amount" },
 ];
@@ -125,8 +126,9 @@ const filterTransactions = async () => {
     }
     loading.value = true;
     const sucursales = sucursalSelected.value.map((e) => e.id).join(",");
+    const egresos = (egresoSelected.value) ? egresoSelected.value.map((e) => e.name).join(",") : '';
     const res = await axios.get(
-        `/api/transactions?fecha_inicial=${fechaInicial.value}&fecha_final=${fechaFinal.value}&sucursales=${sucursales}`
+        `/api/transactions?fecha_inicial=${fechaInicial.value}&fecha_final=${fechaFinal.value}&sucursales=${sucursales}&egresos=${egresos}`
     );
     transactions.value = res.data.transactions;
     loading.value = false;
@@ -139,10 +141,11 @@ onMounted(async () => {
 });
 </script>
 <template>
-    <SearchFormat
+    <SearchPaymentFormat
         v-model:fecha-inicial="fechaInicial"
         v-model:fecha-final="fechaFinal"
         v-model:sucursal-selected="sucursalSelected"
+        v-model:egreso-selected="egresoSelected"
     />
     <div class="d-flex justify-content-center mb-5" style="margin-top: -20px">
         <button class="btn btn-primary" @click="filterTransactions">

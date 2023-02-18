@@ -31,7 +31,6 @@ class SetNewStructure extends Command
         // run migrations
         $this->call('migrate');
 
-        // show message
         $this->info('Actualizando la tabla transactions...');
         DB::table('transactions')->update([
             'transaction_description' => DB::raw('IF(type = "ingreso", income_description, (SELECT name FROM expenses WHERE id = transactions.expense_id))'),
@@ -39,7 +38,6 @@ class SetNewStructure extends Command
             'sucursal_name' => DB::raw('(SELECT name FROM sucursal WHERE id = transactions.sucursal_id)'),
         ]);
 
-        // show message
         $this->info('Actualizando la tabla operations...');
         DB::table('operations')->update([
             'sucursal_name' => DB::raw('(SELECT name FROM sucursal WHERE id = operations.sucursal_id)'),
@@ -54,7 +52,6 @@ class SetNewStructure extends Command
             'sucursal_name' => DB::raw('(SELECT name FROM sucursal WHERE id = payment_records.sucursal_id)'),
         ]);
 
-        // show message
         $this->info('Finalizado!');
     }
 }

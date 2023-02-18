@@ -11,8 +11,8 @@ export default {
             saving: false,
             action: "get",
             textAction: "Registrar",
-            sucursal_id: "",
-            payment_id: "",
+            sucursal_name: "",
+            payment_name: "",
             item_id: "",
             monthVar: new Date().toISOString().slice(0, 7),
             listSucursal: [],
@@ -77,14 +77,14 @@ export default {
             const response = await axios.get(`/api/sucursales`);
             this.response = response.data;
             this.listSucursal = response.data.data;
-            this.sucursal_id = this.listSucursal[0].id;
+            this.sucursal_name = this.listSucursal[0].name;
         },
         async getTypePayments() {
             const response = await axios.get(`/api/payment-list`);
             this.response = response.data;
             this.listTypePayments = response.data.data;
             if (this.listTypePayments.length > 0) {
-                this.payment_id = this.listTypePayments[0].id;
+                this.payment_name = this.listTypePayments[0].name;
                 this.listFijos = this.listTypePayments.filter(
                     (e) => e.type == "fijo"
                 );
@@ -96,22 +96,26 @@ export default {
             for (let op of this.listFijos) {
                 this.operationsFij.push({
                     amount: "",
-                    payment_id: op.id,
+                    payment_name: op.name,
+                    payment_type: "fijo",
                     key: `montoFijo_${op.id}`,
                 });
             }
             if (this.listVariables.length > 0) {
                 this.operationsVarb.push({
                     amount: "",
-                    payment_id: this.listVariables[0].id,
+                    payment_type: "variable",
+                    payment_name: this.listVariables[0].name,
                 });
             }
         },
-        async addVariable() {
+        async addVariable(e) {
+            e.preventDefault();
             if (this.listVariables.length > 0) {
                 this.operationsVarb.push({
                     amount: "",
-                    payment_id: this.listVariables[0].id,
+                    payment_name: this.listVariables[0].name,
+                    payment_type: "variable",
                 });
             }
         },
@@ -123,7 +127,7 @@ export default {
             const listOperations = [];
             [...this.operationsFij, ...this.operationsVarb].forEach((item) => {
                 listOperations.push(
-                    Object.assign(item, { sucursal_id: this.sucursal_id })
+                    Object.assign(item, { sucursal_name: this.sucursal_name })
                 );
             });
             const total = listOperations
@@ -168,18 +172,22 @@ export default {
         },
         clearData() {
             if (this.listSucursal.length > 0)
-                this.sucursal_id = this.listSucursal[0].id;
+                this.sucursal_name = this.listSucursal[0].name;
             if (this.listTypePayments.length > 0)
-                this.payment_id = this.listTypePayments[0].id;
+                this.payment_name = this.listTypePayments[0].name;
             this.monthVar = new Date().toISOString().slice(0, 7);
             for (let i in this.operationsFij) {
                 this.operationsFij[i].amount = "";
+                this.operationsFij[i].key = "";
+                this.operationsFij[i].payment_type = "fijo";
+                this.operationsFij[i].id = "";
             }
             if (this.listVariables.length > 0) {
                 this.operationsVarb.length = 0;
                 this.operationsVarb.push({
                     amount: "",
-                    payment_id: this.listVariables[0].id,
+                    payment_type: "variable",
+                    payment_name: this.listVariables[0].name,
                 });
             }
         },
@@ -196,8 +204,9 @@ export default {
                 .filter((f) => f.payment_type == "fijo")
                 .map((f) => ({
                     amount: f.amount,
-                    payment_id: f.payment_id,
-                    key: `montoFijo_${f.payment_id}`,
+                    payment_name: f.payment_name,
+                    payment_type: f.payment_type,
+                    key: `montoFijo_${f.payment_name}`,
                     id: f.id,
                 }));
 
@@ -209,7 +218,8 @@ export default {
                 ) {
                     this.operationsFij.push({
                         amount: "",
-                        payment_id: this.listFijos[i].id,
+                        payment_name: this.listFijos[i].name,
+                        payment_type: "fijo",
                         key: `montoFijo_${this.listFijos[i].id}`,
                     });
                 }
@@ -219,18 +229,19 @@ export default {
                 .filter((f) => f.payment_type == "variable")
                 .map((f) => ({
                     amount: f.amount,
-                    payment_id: f.payment_id,
+                    payment_name: f.payment_name,
+                    payment_type: f.payment_type,
                     id: f.id,
                 }));
             /* if (
                 (this.listSucursal.length > 0 &&
                 !this.listSucursal.find(
-                    (s) => s.id == item.operations[0]?.sucursal_id
+                    (s) => s.id == item.operations[0]?.sucursal_name
                     ) && item.operations[0]?.sucursal_name
-                ) || item.operations[0]?.sucursal_id == null
+                ) || item.operations[0]?.sucursal_name == null
             ) {
             } */
-            this.sucursal_id = item.operations[0]?.sucursal_id || "";
+            this.sucursal_name = item.operations[0]?.sucursal_name || "";
             this.monthVar = item.month;
             this.action = "edit";
         },
@@ -310,10 +321,10 @@ export default {
                     <label for="sucursal" class="form-label">Sucursal</label>
                     <select
                         id="sucursal"
-                        v-model="sucursal_id"
+                        v-model="sucursal_name"
                         class="form-control"
                     >
-                        <option v-for="suc in listSucursal" :value="suc.id">
+                        <option v-for="suc in listSucursal" :value="suc.name">
                             {{ suc.name }}
                         </option>
                     </select>
@@ -379,9 +390,9 @@ export default {
                     <select
                         :id="'list_varb_' + index"
                         class="form-control"
-                        v-model="item.payment_id"
+                        v-model="item.payment_name"
                     >
-                        <option v-for="vrb in listVariables" :value="vrb.id">
+                        <option v-for="vrb in listVariables" :value="vrb.name">
                             {{ vrb.name }}
                         </option>
                     </select>
