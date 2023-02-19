@@ -12,10 +12,12 @@ export default {
         this.selectedFile = this.modelValue;
     },
     methods: {
-        addFile() {
+        addFile(e) {
+            e.preventDefault();
             this.$refs.fileInput.click();
         },
-        deleteFile() {
+        deleteFile(e) {
+            e.preventDefault();
             this.$refs.fileInput.value = "";
             this.selectedFile = null;
             this.$emit("update:modelValue", this.selectedFile);
