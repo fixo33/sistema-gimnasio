@@ -64,6 +64,7 @@ export default {
             title="Desadjuntar Imagen/Pdf"
             v-else
             @click="deleteFile"
+            type="button"
         >
             <i class="fa-solid fa-file-circle-minus"></i>
         </button>

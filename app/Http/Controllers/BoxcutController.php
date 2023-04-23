@@ -65,7 +65,6 @@ class BoxcutController extends Controller
             $reTrs = [];
 
             foreach ($request->transactions as $tr) {
-                $tr['file'] = null;
                 $tr['sucursal_name'] = $tr['sucursal_id'] != null ? Sucursal::find($tr['sucursal_id'])->name : '';
                 if (!isset($tr['transaction_description'])) {
                     $tr['transaction_description'] = $tr['type'] == 'ingreso' ? $tr['income_description'] : (isset($tr['expense_id']) && $tr['expense_id'] != null ? Expense::find($tr['expense_id'])->name : '');
@@ -73,6 +72,7 @@ class BoxcutController extends Controller
                 }
 
                 if( !isset($tr['id']) ) {
+                    $tr['file'] = null;
                     $tr['username'] = auth()->user()->name;
                     $transaction = new Transaction($tr);
                     $transaction->user_id = auth()->user()->id;
@@ -80,6 +80,7 @@ class BoxcutController extends Controller
                     $transaction->save();
                 } else {
                     $transaction = Transaction::find($tr['id']);
+                    $tr['file'] = $transaction->file ?? null;
                     if (empty($tr['transaction_description'])) $tr['transaction_description'] = $transaction->transaction_description;
                     if (empty($tr['sucursal_name'])) $tr['sucursal_name'] = $transaction->sucursal_name;
                     $transaction->update($tr);
