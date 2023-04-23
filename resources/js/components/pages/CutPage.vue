@@ -122,6 +122,13 @@ export default {
         },
         async saveFiles(transactions) {
             for (let i in transactions) {
+                // enviar si file es de tipo file y no string o null
+                if (
+                    !this.listExpend[i].file ||
+                    typeof this.listExpend[i].file === "string"
+                )
+                    continue;
+                console.log("file tr", typeof this.listExpend[i].file);
                 let tr = transactions[i];
                 const formData = new FormData();
                 formData.append("tr_id", tr.id);
