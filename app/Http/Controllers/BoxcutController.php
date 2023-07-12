@@ -64,6 +64,13 @@ class BoxcutController extends Controller
             $boxcut->update($request->all());
             $reTrs = [];
 
+            // Aquí almacenamos los ids de las transacciones que recibimos.
+            $transactionIds = collect($request->transactions)->pluck('id')->filter()->toArray();
+
+            // Ahora eliminamos todas las transacciones asociadas con el boxcut que no estén en la lista.
+            Transaction::where('boxcut_id', $boxcut->id)->whereNotIn('id', $transactionIds)->delete();
+
+
             foreach ($request->transactions as $tr) {
                 $tr['sucursal_name'] = $tr['sucursal_id'] != null ? Sucursal::find($tr['sucursal_id'])->name : '';
                 if (!isset($tr['transaction_description'])) {
@@ -80,7 +87,7 @@ class BoxcutController extends Controller
                     $transaction->save();
                 } else {
                     $transaction = Transaction::find($tr['id']);
-                    $tr['file'] = $transaction->file ?? null;
+                    // $tr['file'] = $tr['file'] === null ? null : $transaction->file;
                     if (empty($tr['transaction_description'])) $tr['transaction_description'] = $transaction->transaction_description;
                     if (empty($tr['sucursal_name'])) $tr['sucursal_name'] = $transaction->sucursal_name;
                     $transaction->update($tr);

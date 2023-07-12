@@ -54,6 +54,7 @@ export default {
             title="Adjuntar Imagen/Pdf"
             v-if="!selectedFile"
             @click="addFile"
+            type="button"
         >
             <i class="fa-solid fa-file-circle-plus"></i>
         </button>
